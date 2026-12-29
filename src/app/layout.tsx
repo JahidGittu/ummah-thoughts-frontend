@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display, Amiri } from "next/font/google";
+import {
+  Inter,
+  Playfair_Display,
+  Amiri,
+  Hind_Siliguri,
+  Noto_Serif_Bengali,
+} from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import { LayoutManager } from "@/components/layout/LayoutManager";
@@ -24,13 +30,27 @@ const amiri = Amiri({
   display: "swap",
 });
 
+const hindSiliguri = Hind_Siliguri({
+  weight: ["400", "500", "600", "700"],
+  subsets: ["bengali", "latin"],
+  variable: "--font-hind-siliguri",
+  display: "swap",
+});
+
+const notoSerifBengali = Noto_Serif_Bengali({
+  weight: ["400", "600", "700"],
+  subsets: ["bengali", "latin"],
+  variable: "--font-noto-serif-bengali",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: {
-    default: "Ummah Thoughts - Islamic Knowledge Platform",
+    default: "Ummah Thoughts - Scholar-Verified Islamic Clarity",
     template: "%s | Ummah Thoughts",
   },
-  description: "A comprehensive platform for Islamic knowledge, featuring scholarly references, daily wisdom, and educational resources.",
-  keywords: ["Islam", "Islamic knowledge", "Quran", "Sunnah", "Islamic education", "Ummah"],
+  description: "Resolving everyday Muslim disagreements with Quran & Sunnah evidence verified across trusted mainstream scholars, plus a dedicated hub for Islamic Governance.",
+  keywords: ["Islam", "Islamic rulings", "Ikhtilaf", "Scholar consensus", "Quran", "Sunnah", "Ummah Thoughts"],
   authors: [{ name: "Ummah Thoughts Team" }],
   creator: "Ummah Thoughts",
   publisher: "Ummah Thoughts",
@@ -93,7 +113,8 @@ export default function RootLayout({
     <html
       lang="en"
       dir="ltr"
-      className={`${inter.variable} ${playfair.variable} ${amiri.variable}`}
+      data-scroll-behavior="smooth"
+      className={`${inter.variable} ${playfair.variable} ${amiri.variable} ${hindSiliguri.variable} ${notoSerifBengali.variable}`}
     >
       <body className="min-h-screen bg-background font-body antialiased">
         {/* Skip to main content — WCAG 2.4.1 Bypass Blocks */}

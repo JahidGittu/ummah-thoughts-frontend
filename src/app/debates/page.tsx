@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useEffect, useId } from "react";
+import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
@@ -29,22 +30,23 @@ import { toast } from "sonner";
 import ScholarDashboardHome from "@/components/dashboard/roles/ScholarDashboardHome";
 import { SkeletonDebateGrid, SkeletonStatCard } from "@/components/shared/SkeletonCard";
 import { EmptyState } from "@/components/shared/EmptyState";
-
-// Seed and load from storage (sync with dashboard)
-
-const TABS = [
-  { key: "all", label: "All Debates", icon: Scale },
-  { key: "active", label: "Active", icon: Flame },
-  { key: "upcoming", label: "Upcoming", icon: Clock },
-  { key: "concluded", label: "Concluded", icon: BookOpen },
-  { key: "async", label: "Written", icon: MessageSquare },
-  { key: "live", label: "Live", icon: Video },
-];
+import { SectionBackdrop } from "@/components/shared/SectionBackdrop";
 
 export default function DebatesPage() {
+  const { t, i18n } = useTranslation();
+  const isBn = i18n.language === 'bn';
   const { user, login, logout } = useAuth();
   const router = useRouter();
   const tablistId = useId();
+
+  const tabs = [
+    { key: "all", label: isBn ? "সব সংলাপ" : "All Debates", icon: Scale },
+    { key: "active", label: t("debates.tabs.active"), icon: Flame },
+    { key: "upcoming", label: t("debates.tabs.upcoming"), icon: Clock },
+    { key: "concluded", label: t("debates.tabs.concluded"), icon: BookOpen },
+    { key: "async", label: t("debates.tabs.written"), icon: MessageSquare },
+    { key: "live", label: t("debates.tabs.live"), icon: Video },
+  ];
 
   const [activeTab, setActiveTab] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -54,10 +56,8 @@ export default function DebatesPage() {
   const [showScholarDashboard, setShowScholarDashboard] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [debates, setDebates] = useState<StoredDebate[]>([]);
-  const [loading, setLoading] = useState(true);
 
-  const refreshDebates = async (showLoading = true) => {
-    if (showLoading) setLoading(true);
+  const refreshDebates = async () => {
     const { data, error } = await debateApi.list();
     if (error) {
       toast.error(error);
@@ -67,19 +67,18 @@ export default function DebatesPage() {
     } else {
       setDebates([]);
     }
-    if (showLoading) setLoading(false);
   };
 
   useEffect(() => {
-    const timer = setTimeout(() => setMounted(true), 600);
+    const timer = setTimeout(() => setMounted(true), 400);
     return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
-    refreshDebates(true);
-    const onFocus = () => refreshDebates(true);
+    refreshDebates();
+    const onFocus = () => refreshDebates();
     window.addEventListener("focus", onFocus);
-    const poll = setInterval(() => refreshDebates(false), 30000); // Real-time: refresh every 30s (no loading flash)
+    const poll = setInterval(() => refreshDebates(), 30000);
     return () => {
       window.removeEventListener("focus", onFocus);
       clearInterval(poll);
@@ -88,7 +87,10 @@ export default function DebatesPage() {
 
   const filteredDebates = debates.filter(d => {
     const matchTab = activeTab === "all" || d.status === activeTab || d.format === activeTab;
-    const matchSearch = !searchQuery || d.title.toLowerCase().includes(searchQuery.toLowerCase()) || d.topic.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchSearch =
+      !searchQuery ||
+      d.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      d.topic.toLowerCase().includes(searchQuery.toLowerCase());
     return matchTab && matchSearch;
   });
 
@@ -116,8 +118,7 @@ export default function DebatesPage() {
     setShowScholarDashboard(false);
   };
 
-  const handleViewDebate = (debateId: string, format: string, status: string) => {
-    // Always navigate to detail - public and registered users can view
+  const handleViewDebate = (debateId: string) => {
     router.push(`/debates/${debateId}`);
   };
 
@@ -126,18 +127,18 @@ export default function DebatesPage() {
     return (
       <div className="min-h-screen bg-background">
         <main className="relative overflow-hidden pt-28 pb-24 px-4" id="main-content">
-        {/* Background Islamic Pattern */}
-        <div className="absolute inset-0 islamic-pattern-arch opacity-55 pointer-events-none" />
-        <div className="absolute top-10 right-10 w-64 h-64 islamic-pattern-stars opacity-55 pointer-events-none rounded-full blur-[1px]" />
-          <div className="max-w-7xl mx-auto">
+          <SectionBackdrop pattern="arch" patternOpacityClass="opacity-35" />
+          <div className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="flex justify-between items-center mb-6">
-              <h1 className="text-3xl font-bold text-foreground">Scholar Dashboard</h1>
+              <h1 className="text-3xl font-bold text-foreground">
+                {isBn ? 'আলেম ড্যাশবোর্ড' : 'Scholar Dashboard'}
+              </h1>
               <div className="flex gap-2">
                 <Button variant="outline" onClick={() => setShowScholarDashboard(false)}>
-                  Browse Debates
+                  {isBn ? 'সংলাপ দেখুন' : 'Browse Debates'}
                 </Button>
                 <Button variant="outline" onClick={handleLogout} className="gap-2">
-                  <LogOut className="h-4 w-4" aria-hidden="true" /> Logout
+                  <LogOut className="h-4 w-4" aria-hidden="true" /> {isBn ? 'লগআউট' : 'Logout'}
                 </Button>
               </div>
             </div>
@@ -149,7 +150,13 @@ export default function DebatesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background relative overflow-hidden">
+      <SectionBackdrop
+        pattern="arch"
+        patternOpacityClass="opacity-30"
+        arabicWatermark="وَجَادِلْهُم بِالَّتِي هِيَ أَحْسَنُ"
+      />
+
       <ScholarLoginModal
         isOpen={showScholarLogin}
         onClose={() => setShowScholarLogin(false)}
@@ -170,8 +177,8 @@ export default function DebatesPage() {
         onSuccess={refreshDebates}
       />
 
-      <main className="pt-28 pb-24 px-4" id="main-content">
-        <div className="max-w-7xl mx-auto space-y-14">
+      <main className="pt-28 pb-24 relative z-10" id="main-content">
+        <div className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
 
           {/* Hero Section */}
           <motion.section
@@ -181,22 +188,31 @@ export default function DebatesPage() {
             className="relative text-center space-y-6 py-6"
             aria-labelledby="debates-hero-heading"
           >
-            <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-primary/5 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
-
             <div className="relative space-y-5">
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold" aria-hidden="true">
-                <Scale className="h-3.5 w-3.5" /> Ikhtilaf Panel · Adab al-Ikhtilaf
+              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
+                <Scale className="h-3.5 w-3.5" /> {isBn ? 'ইখতিলাফ প্যানেল · মতভেদের আদব' : 'Ikhtilaf Panel · Adab al-Ikhtilaf'}
               </span>
 
-              <h1 id="debates-hero-heading" className="text-5xl md:text-7xl font-display font-bold text-foreground tracking-tight leading-[1.05]">
-                Scholarly<br />
-                <span className="text-primary">Debates</span>
+              <h1 id="debates-hero-heading" className="text-4xl md:text-6xl font-display font-bold text-foreground tracking-tight leading-[1.12]">
+                {isBn ? (
+                  <>
+                    আদবের সাথে দলীলভিত্তিক সংলাপ,<br />
+                    <span className="text-primary">শ্রদ্ধায় কাটুক মতভেদের উত্তাপ।</span>
+                  </>
+                ) : (
+                  <>
+                    Dialogue Rooted in Adab —<br />
+                    <span className="text-primary">Resolving Differences with Respect.</span>
+                  </>
+                )}
               </h1>
 
               <div className="w-14 h-0.5 bg-secondary rounded-full mx-auto" aria-hidden="true" />
 
               <p className="text-muted-foreground text-lg md:text-xl max-w-xl mx-auto leading-relaxed">
-                Evidence-based discourse in the tradition of <em>adab al-ikhtilaf</em>. No comment wars — only structured scholarly exchange.
+                {isBn
+                  ? 'কমেন্ট বক্সের কাদা ছোড়াছুড়ি নয় — কুরআন, সুন্নাহ ও আদাবুল ইখতিলাফের আলোকে আলেমদের সুশৃঙ্খল সংলাপ।'
+                  : <>Evidence-based discourse in the tradition of <em>adab al-ikhtilaf</em>. No comment wars — only structured scholarly exchange.</>}
               </p>
 
               <div className="flex items-center justify-center gap-3 flex-wrap pt-1">
@@ -205,28 +221,31 @@ export default function DebatesPage() {
                     variant="outline"
                     className="rounded-xl gap-2 border-primary/30 text-primary hover:bg-primary/5"
                     onClick={() => setShowScholarLogin(true)}
-                    aria-label="Open scholar login dialog"
+                    aria-label={isBn ? "আলেম লগইন খুলুন" : "Open scholar login dialog"}
                   >
-                    <GraduationCap className="h-4 w-4" aria-hidden="true" /> Scholar Login
+                    <GraduationCap className="h-4 w-4" aria-hidden="true" /> {isBn ? 'আলেম লগইন' : 'Scholar Login'}
                   </Button>
                 ) : user.role === "scholar" ? (
                   <Button
                     className="rounded-xl gap-2 shadow-sm"
                     onClick={() => setShowScholarDashboard(true)}
-                    aria-label="Go to your scholar dashboard"
+                    aria-label={isBn ? "আলেম ড্যাশবোর্ড" : "Go to your scholar dashboard"}
                   >
-                    <LayoutDashboard className="h-4 w-4" aria-hidden="true" /> My Dashboard
+                    <LayoutDashboard className="h-4 w-4" aria-hidden="true" /> {isBn ? 'আমার ড্যাশবোর্ড' : 'My Dashboard'}
                   </Button>
                 ) : null}
                 <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <Eye className="h-3.5 w-3.5" aria-hidden="true" /> Read debates &amp; vote on clarity as a viewer
+                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                  {isBn
+                    ? 'পাঠক হিসেবে সংলাপ পড়ুন এবং যুক্তির স্পষ্টতায় ভোট দিন'
+                    : 'Read debates & vote on clarity as a viewer'}
                 </span>
               </div>
             </div>
           </motion.section>
 
           {/* Stats Grid */}
-          <section aria-label="Debate statistics">
+          <section aria-label={isBn ? "সংলাপ পরিসংখ্যান" : "Debate statistics"}>
             {!mounted ? (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[0, 1, 2, 3].map(i => <SkeletonStatCard key={i} />)}
@@ -234,10 +253,34 @@ export default function DebatesPage() {
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
-                  { icon: Scale, label: "Active Debates", value: String(debates.filter(d => d.status === "active").length), color: "text-primary", bg: "bg-primary/10" },
-                  { icon: Users, label: "Participating Scholars", value: String([...new Set(debates.flatMap(d => [d.participants.positionA.name, d.participants.positionB.name]))].length), color: "text-secondary", bg: "bg-secondary/10" },
-                  { icon: BookOpen, label: "Topics Covered", value: String([...new Set(debates.map(d => d.topic))].length), color: "text-amber-600", bg: "bg-amber-500/10" },
-                  { icon: ThumbsUp, label: "Clarity Votes Cast", value: String(debates.reduce((s, d) => s + (d.votesClarity ?? 0), 0)), color: "text-emerald-600", bg: "bg-emerald-500/10" },
+                  {
+                    icon: Scale,
+                    label: t("debates.stats.activeDebates"),
+                    value: String(debates.filter(d => d.status === "active").length),
+                    color: "text-primary",
+                    bg: "bg-primary/10",
+                  },
+                  {
+                    icon: Users,
+                    label: t("debates.stats.scholars"),
+                    value: String([...new Set(debates.flatMap(d => [d.participants.positionA.name, d.participants.positionB.name]))].length),
+                    color: "text-secondary",
+                    bg: "bg-secondary/10",
+                  },
+                  {
+                    icon: BookOpen,
+                    label: t("debates.stats.topics"),
+                    value: String([...new Set(debates.map(d => d.topic))].length),
+                    color: "text-amber-600",
+                    bg: "bg-amber-500/10",
+                  },
+                  {
+                    icon: ThumbsUp,
+                    label: isBn ? "যুক্তির স্পষ্টতা ভোট" : "Clarity Votes Cast",
+                    value: String(debates.reduce((s, d) => s + (d.votesClarity ?? 0), 0)),
+                    color: "text-emerald-600",
+                    bg: "bg-emerald-500/10",
+                  },
                 ].map((s, i) => (
                   <motion.div
                     key={s.label}
@@ -251,8 +294,8 @@ export default function DebatesPage() {
                       <s.icon className={cn("h-6 w-6", s.color)} />
                     </div>
                     <div>
-                      <p className="text-2xl font-bold text-foreground" aria-hidden="true">{s.value}</p>
-                      <p className="text-xs text-muted-foreground leading-tight">{s.label}</p>
+                      <p className="text-2xl font-bold text-foreground mb-0" aria-hidden="true">{s.value}</p>
+                      <p className="text-xs text-muted-foreground leading-tight mb-0">{s.label}</p>
                     </div>
                   </motion.div>
                 ))}
@@ -265,24 +308,25 @@ export default function DebatesPage() {
             <motion.div
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="relative overflow-hidden flex items-center justify-between gap-6 p-6 rounded-3xl bg-gradient-to-r from-emerald-600/10 via-primary/8 to-emerald-600/5 border border-emerald-500/25"
+              className="relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-6 p-6 rounded-3xl bg-gradient-to-r from-emerald-600/10 via-primary/8 to-emerald-600/5 border border-emerald-500/25"
               role="region"
-              aria-label="Upcoming live debate announcement"
+              aria-label={isBn ? "আসন্ন লাইভ সংলাপ ঘোষণা" : "Upcoming live debate announcement"}
             >
-              <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: "radial-gradient(circle at 20% 50%, hsl(var(--primary)) 0%, transparent 60%)" }} aria-hidden="true" />
               <div className="relative flex items-center gap-5">
                 <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center flex-shrink-0" aria-hidden="true">
                   <span className="w-4 h-4 rounded-full bg-emerald-500 animate-pulse" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <Badge className="bg-emerald-500 text-white border-0 text-[10px] font-bold px-2 py-0.5">🔴 UPCOMING LIVE</Badge>
+                    <Badge className="bg-emerald-600 text-white border-0 text-[10px] font-bold px-2 py-0.5">
+                      {isBn ? 'আসন্ন লাইভ সেশন' : 'UPCOMING LIVE'}
+                    </Badge>
                     <span className="text-xs text-muted-foreground flex items-center gap-1">
-                      <Users className="h-3 w-3" aria-hidden="true" /> 243 interested
+                      <Users className="h-3 w-3" aria-hidden="true" /> {isBn ? 'উন্মুক্ত সংলাপ' : 'Open Session'}
                     </span>
                   </div>
-                  <p className="font-bold text-foreground text-lg leading-tight">{liveDebate.title}</p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="font-bold text-foreground text-lg leading-tight mb-1">{liveDebate.title}</p>
+                  <p className="text-sm text-muted-foreground mb-0">
                     {liveDebate.participants.positionA.name} <Swords className="h-3 w-3 inline mx-1" aria-hidden="true" /> {liveDebate.participants.positionB.name}
                   </p>
                 </div>
@@ -293,9 +337,8 @@ export default function DebatesPage() {
                   const debate = debates.find(d => d.id === liveDebate.id);
                   setRsvpDebate(debate);
                 }}
-                aria-label={`RSVP for live debate: ${liveDebate.title}`}
               >
-                <Video className="h-4 w-4" aria-hidden="true" /> RSVP Now
+                <Video className="h-4 w-4" aria-hidden="true" /> {isBn ? 'আসন নিশ্চিত করুন' : 'RSVP Now'}
               </Button>
             </motion.div>
           )}
@@ -304,36 +347,38 @@ export default function DebatesPage() {
           {user?.role === "admin" && (
             <div className="flex justify-end">
               <Button onClick={() => setShowScheduleDialog(true)} className="gap-2">
-                <Plus className="h-4 w-4" aria-hidden="true" /> Schedule New Debate
+                <Plus className="h-4 w-4" aria-hidden="true" /> {isBn ? 'নতুন সংলাপ নির্ধারণ করুন' : 'Schedule New Debate'}
               </Button>
             </div>
           )}
 
           {/* Search & Filters */}
-          <section aria-label="Search and filter debates">
+          <section aria-label={isBn ? "সংলাপ খুঁজুন ও ফিল্টার করুন" : "Search and filter debates"}>
             <div className="space-y-5">
               <div className="flex flex-col sm:flex-row gap-3">
                 <div className="relative flex-1">
                   <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
                   <Input
-                    placeholder="Search debates by topic, scholar, or keyword…"
+                    id="debates-search-input"
+                    name="debatesSearch"
+                    placeholder={t("debates.search")}
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
                     className="pl-11 h-11 rounded-xl"
-                    aria-label="Search debates by topic, scholar, or keyword"
+                    aria-label={t("debates.search")}
                     type="search"
                   />
                 </div>
               </div>
 
-              {/* Tab Navigation — accessible + mobile-scrollable */}
+              {/* Tab Navigation */}
               <div
                 role="tablist"
-                aria-label="Filter debates by status or format"
+                aria-label={isBn ? "অবস্থা অনুযায়ী সংলাপ বাছাই" : "Filter debates by status or format"}
                 id={tablistId}
                 className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 no-scrollbar snap-x"
               >
-                {TABS.map(tab => {
+                {tabs.map(tab => {
                   const Icon = tab.icon;
                   const active = activeTab === tab.key;
                   const panelId = `debates-panel-${tab.key}`;
@@ -348,8 +393,7 @@ export default function DebatesPage() {
                       id={`tab-${tab.key}`}
                       onClick={() => setActiveTab(tab.key)}
                       className={cn(
-                        "flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all border whitespace-nowrap snap-start flex-shrink-0",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                        "flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all border whitespace-nowrap snap-start flex-shrink-0 cursor-pointer",
                         active
                           ? "bg-primary text-primary-foreground border-primary shadow-sm"
                           : "bg-card text-muted-foreground border-border hover:text-foreground hover:bg-muted"
@@ -395,16 +439,16 @@ export default function DebatesPage() {
                             <DebateCard
                               key={debate.id}
                               {...debate}
-                              onView={() => handleViewDebate(debate.id, debate.format, debate.status)}
+                              onView={() => handleViewDebate(debate.id)}
                             />
                           ))}
                         </div>
                       ) : (
                         <EmptyState
                           icon={Scale}
-                          title="No debates match this filter"
-                          description='Try "All Debates" or a different search term.'
-                          actionLabel="Clear filter"
+                          title={isBn ? "এই ফিল্টারে কোনো সংলাপ নেই" : "No debates match this filter"}
+                          description={isBn ? '"সব সংলাপ" বেছে নিন অথবা অন্য শব্দ দিয়ে খুঁজুন।' : 'Try "All Debates" or a different search term.'}
+                          actionLabel={isBn ? "ফিল্টার মুছুন" : "Clear filter"}
                           onAction={() => { setActiveTab("all"); setSearchQuery(""); }}
                         />
                       )}
@@ -416,39 +460,50 @@ export default function DebatesPage() {
           </section>
 
           {/* Role Cards */}
-          <section aria-label="Participation options" className="grid md:grid-cols-2 gap-5">
+          <section aria-label={isBn ? "অংশগ্রহণের ধরণ" : "Participation options"} className="grid md:grid-cols-2 gap-5">
             {/* Scholar Card */}
             <div className="group relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/8 to-primary/3 p-7 space-y-4">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl" aria-hidden="true" />
               <div className="relative flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-primary/20 flex items-center justify-center" aria-hidden="true">
                   <GraduationCap className="h-6 w-6 text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-foreground text-lg">Are you a Scholar?</h3>
-                  <p className="text-xs text-muted-foreground">Access your debate management panel</p>
+                  <h3 className="font-bold text-foreground text-lg mb-0">
+                    {isBn ? 'আপনি কি একজন আলেম/গবেষক?' : 'Are you a Scholar?'}
+                  </h3>
+                  <p className="text-xs text-muted-foreground mb-0">
+                    {isBn ? 'আপনার সংলাপ ম্যানেজমেন্ট প্যানেলে প্রবেশ করুন' : 'Access your debate management panel'}
+                  </p>
                 </div>
               </div>
               <p className="relative text-sm text-muted-foreground leading-relaxed">
-                Verified scholars can accept debate invitations, submit written responses, attend live sessions, and track their debate history.
+                {isBn
+                  ? 'যাচাইকৃত আলেমগণ সংলাপের আমন্ত্রণ গ্রহণ করতে, দলীলভিত্তিক লিখিত মতামত জমা দিতে এবং লাইভ সেশনে অংশ নিতে পারবেন।'
+                  : 'Verified scholars can accept debate invitations, submit structured written positions, attend live sessions, and track their debate history.'}
               </p>
-              <ul className="relative space-y-1.5" aria-label="Scholar capabilities">
-                {[
-                  "Accept & manage debate invitations",
-                  "Submit structured written positions",
-                  "Attend & moderate live sessions"
-                ].map(item => (
+              <ul className="relative space-y-1.5 list-none ml-0">
+                {(isBn
+                  ? [
+                      "সংলাপের আমন্ত্রণ গ্রহণ ও পরিচালনা",
+                      "দলীলসহ কাঠামোবদ্ধ অবস্থান উপস্থাপন",
+                      "লাইভ সেশন ও প্রশ্নোত্তর পর্বে অংশগ্রহণ",
+                    ]
+                  : [
+                      "Accept & manage debate invitations",
+                      "Submit structured written positions",
+                      "Attend & moderate live sessions",
+                    ]
+                ).map(item => (
                   <li key={item} className="text-sm text-foreground/80 flex items-center gap-2">
-                    <span aria-hidden="true">✓</span> {item}
+                    <span aria-hidden="true" className="text-primary font-bold">✓</span> {item}
                   </li>
                 ))}
               </ul>
               <Button
                 className="relative w-full rounded-xl gap-2"
                 onClick={() => setShowScholarLogin(true)}
-                aria-label="Log in as a verified scholar"
               >
-                <GraduationCap className="h-4 w-4" aria-hidden="true" /> Scholar Login →
+                <GraduationCap className="h-4 w-4" aria-hidden="true" /> {isBn ? 'আলেম লগইন →' : 'Scholar Login →'}
               </Button>
             </div>
 
@@ -459,20 +514,34 @@ export default function DebatesPage() {
                   <Eye className="h-6 w-6 text-muted-foreground" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-foreground text-lg">For Regular Readers</h3>
-                  <p className="text-xs text-muted-foreground">Your role in the debates</p>
+                  <h3 className="font-bold text-foreground text-lg mb-0">
+                    {isBn ? 'সাধারণ পাঠক ও শ্রোতাদের জন্য' : 'For Regular Readers'}
+                  </h3>
+                  <p className="text-xs text-muted-foreground mb-0">
+                    {isBn ? 'সংলাপে আপনার ভূমিকা' : 'Your role in the debates'}
+                  </p>
                 </div>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Read every debate thread in full, vote on which position made the clearest argument, and bookmark debates for later study.
+                {isBn
+                  ? 'প্রতিটি সংলাপের পূর্ণাঙ্গ দলীল পড়ুন, যুক্তির স্পষ্টতায় মতামত দিন এবং ভবিষ্যৎ অধ্যয়নের জন্য বুকমার্ক করে রাখুন।'
+                  : 'Read every debate thread in full, vote on which position made the clearest argument, and bookmark debates for later study.'}
               </p>
-              <ul className="space-y-2" aria-label="Reader capabilities">
-                {[
-                  { icon: BookOpen, text: "Read all debate threads & evidence" },
-                  { icon: ThumbsUp, text: "Vote on argument clarity" },
-                  { icon: Bookmark, text: "Bookmark & share debates" },
-                  { icon: Sparkles, text: "Emoji reactions per debate turn" },
-                ].map(item => (
+              <ul className="space-y-2 list-none ml-0">
+                {(isBn
+                  ? [
+                      { icon: BookOpen, text: "সকল দলীল ও লিখিত বক্তব্য পড়া" },
+                      { icon: ThumbsUp, text: "যুক্তির স্পষ্টতায় ভোট দেওয়া" },
+                      { icon: Bookmark, text: "সংলাপ সংরক্ষণ ও শেয়ার করা" },
+                      { icon: Sparkles, text: "আদবের সাথে প্রতিক্রিয়া ও প্রশ্ন জমা" },
+                    ]
+                  : [
+                      { icon: BookOpen, text: "Read all debate threads & evidence" },
+                      { icon: ThumbsUp, text: "Vote on argument clarity" },
+                      { icon: Bookmark, text: "Bookmark & share debates" },
+                      { icon: Sparkles, text: "Emoji reactions per debate turn" },
+                    ]
+                ).map(item => (
                   <li key={item.text} className="flex items-center gap-2.5 text-sm text-muted-foreground">
                     <item.icon className="h-3.5 w-3.5 text-primary flex-shrink-0" aria-hidden="true" />
                     {item.text}
@@ -483,13 +552,12 @@ export default function DebatesPage() {
                 variant="outline"
                 className="w-full rounded-xl gap-2"
                 onClick={() => {
-                  const firstActive = debates.find(d => d.status === "active");
-                  if (firstActive) handleViewDebate(firstActive.id, firstActive.format, firstActive.status);
+                  const firstDebate = debates.find(d => d.status === "active") || debates[0];
+                  if (firstDebate) handleViewDebate(firstDebate.id);
                   else { setActiveTab("all"); document.getElementById("debates-panel-all")?.scrollIntoView({ behavior: "smooth" }); }
                 }}
-                aria-label="Browse active debates as a reader"
               >
-                Browse Debates <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                {isBn ? 'সংলাপগুলো দেখুন' : 'Browse Debates'} <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
           </section>
@@ -500,21 +568,16 @@ export default function DebatesPage() {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4 }}
             className="relative overflow-hidden rounded-3xl border border-primary/15 bg-gradient-to-br from-primary/6 to-secondary/4 px-8 py-9"
-            aria-label="Ethics of scholarly disagreement"
+            aria-label={t("debates.adab.title")}
           >
-            <div className="absolute right-8 top-6 text-primary/10 text-8xl font-amiri select-none pointer-events-none" aria-hidden="true">⚖</div>
             <div className="flex items-start gap-5 relative">
               <Scale className="h-9 w-9 text-primary mt-0.5 flex-shrink-0" aria-hidden="true" />
               <div>
                 <h3 className="text-xl font-bold text-foreground mb-2">
-                  The Ethics of Scholarly Disagreement{" "}
-                  <span className="text-muted-foreground font-normal text-base ml-2">(Adab al-Ikhtilaf)</span>
+                  {t("debates.adab.title")}
                 </h3>
-                <p className="text-muted-foreground leading-relaxed">
-                  All debates on Ummah Thoughts follow strict protocols: positions must be evidence-based,
-                  personal attacks are prohibited, and both sides acknowledge valid points. Members vote on
-                  <em className="mx-1">clarity of argumentation</em>, not on who &quot;won&quot; — because in scholarly
-                  discourse, the pursuit of truth benefits everyone.
+                <p className="text-muted-foreground leading-relaxed mb-0">
+                  {t("debates.adab.description")}
                 </p>
               </div>
             </div>

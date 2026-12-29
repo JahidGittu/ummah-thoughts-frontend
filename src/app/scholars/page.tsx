@@ -1,12 +1,20 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
+import Link from 'next/link';
 import {
-  Search, Users, BookOpen, MessageSquare, Video,
-  FileText, Headphones, ExternalLink, Mail, Globe,
-  Award, Quote, ArrowRight, Filter, GitBranch, Shield
+  Search,
+  Users,
+  BookOpen,
+  Mail,
+  Filter,
+  Shield,
+  X,
+  ExternalLink,
+  Award,
+  Building2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -18,18 +26,17 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { SkeletonScholarGrid } from "@/components/shared/SkeletonCard";
+import { SkeletonScholarGrid } from '@/components/shared/SkeletonCard';
 import { ScholarDisclaimer } from '@/components/shared/ScholarMethodologyTag';
-import Link from 'next/link';
+import { SectionBackdrop } from '@/components/shared/SectionBackdrop';
+import { ScholarProfileCard } from '@/components/scholars/ScholarProfileCard';
+import { TRUSTED_SCHOLARS_FALLBACK } from '@/data/archiveData';
 import { userApi } from '@/lib/api';
 
-// Simple debounce hook for search
 function useDebounce<T>(value: T, delay: number): T {
   const [debouncedValue, setDebouncedValue] = useState<T>(value);
   useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedValue(value);
-    }, delay);
+    const handler = setTimeout(() => setDebouncedValue(value), delay);
     return () => clearTimeout(handler);
   }, [value, delay]);
   return debouncedValue;
@@ -38,110 +45,149 @@ function useDebounce<T>(value: T, delay: number): T {
 interface ScholarAPI {
   id: string;
   name: string;
+  initials?: string;
+  photoUrl?: string;
+  institution?: string;
   email: string;
   specialization: string | null;
+  bio?: string;
+  tags?: string[];
+  notableWorks?: string;
+  worksCount?: number;
+  bannerGradient?: string;
+  isFallback?: boolean;
 }
 
 export default function ScholarsPage() {
   const { t, i18n } = useTranslation();
-  const isBengali = i18n.language === 'bn';
+  const isBn = i18n.language === 'bn';
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearch = useDebounce(searchQuery, 300);
   const [selectedSpecialization, setSelectedSpecialization] = useState<string>('all');
-  
   const [scholars, setScholars] = useState<ScholarAPI[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedScholar, setSelectedScholar] = useState<ScholarAPI | null>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setLoading(true);
     userApi.getScholars(debouncedSearch).then(({ data }) => {
-      if (data?.scholars) {
-        setScholars(data.scholars);
-      }
+      const apiList: ScholarAPI[] = data?.scholars ?? [];
+      const q = debouncedSearch.trim().toLowerCase();
+
+      const curated: ScholarAPI[] = TRUSTED_SCHOLARS_FALLBACK.filter((s) => {
+        if (!q) return true;
+        return (
+          s.name.toLowerCase().includes(q) ||
+          s.nameEn.toLowerCase().includes(q) ||
+          s.specialization.toLowerCase().includes(q) ||
+          s.specializationBn.toLowerCase().includes(q) ||
+          s.institutionBn.toLowerCase().includes(q) ||
+          s.institutionEn.toLowerCase().includes(q)
+        );
+      }).map((s) => ({
+        id: s.id,
+        name: isBn ? s.name : s.nameEn,
+        initials: isBn ? s.initialsBn : s.initialsEn,
+        photoUrl: s.photoUrl,
+        institution: isBn ? s.institutionBn : s.institutionEn,
+        email: s.email,
+        specialization: isBn ? s.specializationBn : s.specialization,
+        bio: isBn ? s.bioBn : s.bioEn,
+        tags: isBn ? s.tagsBn : s.tagsEn,
+        notableWorks: isBn ? s.notableWorksBn : s.notableWorksEn,
+        worksCount: s.worksCount,
+        bannerGradient: s.bannerGradient,
+        isFallback: true,
+      }));
+
+      const seen = new Set(curated.map((c) => c.email.toLowerCase()));
+      const extraFromDb = apiList.filter((a) => {
+        const lowerEmail = a.email.toLowerCase();
+        const lowerName = a.name.toLowerCase();
+        if (seen.has(lowerEmail) || lowerEmail === 'admin@ummahthoughts.com') return false;
+        // Skip duplicate test records that match curated panel names
+        if (lowerName.includes('আহমাদুল্লাহ') || lowerName === 'abbasi') return false;
+        return true;
+      });
+
+      setScholars([...curated, ...extraFromDb]);
       setLoading(false);
     });
-  }, [debouncedSearch]);
+  }, [debouncedSearch, isBn]);
 
   const specializations = [
-    { id: 'all', nameEn: 'All Specializations', nameBn: 'সকল বিশেষজ্ঞতা' },
-    { id: 'politics', nameEn: 'Islamic Politics', nameBn: 'ইসলামী রাজনীতি' },
-    { id: 'fiqh', nameEn: 'Fiqh & Jurisprudence', nameBn: 'ফিকহ ও আইনশাস্ত্র' },
-    { id: 'aqeedah', nameEn: 'Aqeedah', nameBn: 'আকীদাহ' },
-    { id: 'history', nameEn: 'Islamic History', nameBn: 'ইসলামী ইতিহাস' },
+    { id: 'all', nameEn: 'All Specializations', nameBn: 'সকল বিশেষজ্ঞতা', keywords: [] as string[] },
+    { id: 'fiqh', nameEn: 'Fiqh & Worship', nameBn: 'ফিকহ ও ইবাদত', keywords: ['fiqh', 'ফিকহ', 'worship', 'ইবাদত', 'hadith', 'হাদীস'] },
+    { id: 'aqeedah', nameEn: 'Aqeedah & Unity', nameBn: 'আকীদা ও ঐক্য', keywords: ['aqeedah', 'aqidah', 'আকীদা', 'আকীদাহ', 'creed', 'unity', 'ঐক্য'] },
+    { id: 'politics', nameEn: 'Islamic Governance', nameBn: 'ইসলামী শাসনব্যবস্থা', keywords: ['governance', 'শাসন', 'politics', 'রাজনীতি', 'siyasah', 'দলীল'] },
   ];
 
-  // Client-side drop down filter
-  const filteredScholars = scholars.filter(scholar => {
+  const filteredScholars = scholars.filter((scholar) => {
     if (selectedSpecialization === 'all') return true;
-    return scholar.specialization?.toLowerCase().includes(selectedSpecialization.toLowerCase());
+    const specMeta = specializations.find((s) => s.id === selectedSpecialization);
+    const specText = (scholar.specialization || '').toLowerCase();
+    return specMeta?.keywords.some((kw) => specText.includes(kw)) ?? false;
   });
+
+  const handleSelectScholar = (scholar: ScholarAPI) => {
+    setSelectedScholar((prev) => (prev?.id === scholar.id ? null : scholar));
+    setTimeout(() => {
+      detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 60);
+  };
 
   return (
     <TooltipProvider>
       <div className="min-h-screen bg-background">
-
         {/* Header */}
         <section className="page-hero relative overflow-hidden border-b border-border/50">
-        {/* Grand Page Watermark — Middle Centered */}
-        <div className="absolute top-1/2 -translate-y-1/2 left-0 right-0 text-center w-full px-4 opacity-[0.035] dark:opacity-[0.048] pointer-events-none select-none z-0 overflow-hidden">
-          <span className="font-arabic font-bold text-foreground leading-none block max-w-6xl mx-auto text-6xl sm:text-8xl md:text-9xl lg:text-[10rem] tracking-wider whitespace-nowrap">
-            إِنَّمَا يَخْشَى اللَّهَ الْعُلَمَاءُ
-          </span>
-        </div>
-        {/* Page Hero Calligraphy Watermark */}
-        <div className="absolute top-6 sm:top-10 left-0 right-0 text-center w-full px-4 opacity-[0.045] dark:opacity-[0.06] pointer-events-none select-none z-0 overflow-hidden">
-          <span className="font-arabic font-bold text-foreground leading-tight block max-w-4xl mx-auto text-2xl sm:text-4xl md:text-5xl lg:text-6xl tracking-wide">
-            إِنَّمَا يَخْشَى اللَّهَ مِنْ عِبَادِهِ الْعُلَمَاءُ
-          </span>
-        </div>
-        {/* Background Islamic Pattern */}
-        <div className="absolute inset-0 islamic-pattern-arch opacity-55 pointer-events-none" />
-        <div className="absolute top-4 right-4 w-48 h-48 islamic-pattern-stars opacity-55 pointer-events-none rounded-full blur-[1px]" />
-        <div className="absolute bottom-4 left-4 w-48 h-48 islamic-pattern-arch opacity-55 pointer-events-none" />
+          <SectionBackdrop
+            pattern="arch"
+            patternOpacityClass="opacity-35"
+            arabicWatermark="إِنَّمَا يَخْشَى اللَّهَ مِنْ عِبَادِهِ الْعُلَمَاءُ"
+          />
           <div className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <motion.div
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="max-w-3xl mb-8 border-b-0 pb-8"
+              className="max-w-3xl mb-8"
             >
-              <span className="badge-islamic mb-5 hover:border-primary/50 transition-all">
+              <span className="badge-islamic mb-4">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                {t('scholars.badge', 'Islamic Scholars Directory')}
+                {t('scholars.badge')}
               </span>
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground mb-4 text-balance">
-                {t('scholars.title', 'Our Scholars')}
+              <h1 className="font-display text-3xl sm:text-5xl font-bold text-foreground mb-4 mt-0 leading-tight">
+                {t('scholars.title')}
               </h1>
-              <div className="w-16 h-0.5 rounded-full bg-secondary mb-5" />
-              <p className="text-muted-foreground text-lg leading-relaxed max-w-xl">
-                {t('scholars.subtitle', 'Discover and learn from renowned Islamic scholars.')}
+              <div className="w-16 h-0.5 rounded-full bg-secondary mb-4" />
+              <p className="text-muted-foreground text-base sm:text-lg leading-relaxed max-w-2xl">
+                {t('scholars.subtitle')}
               </p>
             </motion.div>
 
-            {/* Search & Filter */}
-            <div className="flex flex-col sm:flex-row gap-3 mt-6 pb-6">
+            <div className="flex flex-col sm:flex-row gap-3 pb-4">
               <div className="relative flex-1 max-w-md">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <input
+                  id="scholar-search-input"
+                  name="scholarSearch"
                   type="text"
-                  placeholder={t('scholars.searchPlaceholder', 'Search scholars...')}
+                  placeholder={t('scholars.searchPlaceholder')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-11 pr-4 py-2.5 h-11 rounded-xl border border-border bg-card relative z-10 backdrop-blur focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none transition-all text-sm"
+                  className="w-full pl-11 pr-4 py-2.5 h-11 rounded-xl border border-border bg-card focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none transition-all text-sm"
                 />
               </div>
-              <Select 
-                value={selectedSpecialization} 
-                onValueChange={setSelectedSpecialization}
-              >
+              <Select value={selectedSpecialization} onValueChange={setSelectedSpecialization}>
                 <SelectTrigger className="h-11 w-full sm:w-56 rounded-xl">
                   <Filter className="w-4 h-4 mr-2" />
-                  <SelectValue placeholder={isBengali ? 'বিশেষজ্ঞতা নির্বাচন' : 'Select specialization'} />
+                  <SelectValue placeholder={isBn ? 'বিশেষজ্ঞতা নির্বাচন' : 'Select specialization'} />
                 </SelectTrigger>
                 <SelectContent>
-                  {specializations.map(spec => (
+                  {specializations.map((spec) => (
                     <SelectItem key={spec.id} value={spec.id}>
-                      {isBengali ? spec.nameBn : spec.nameEn}
+                      {isBn ? spec.nameBn : spec.nameEn}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -151,80 +197,156 @@ export default function ScholarsPage() {
         </section>
 
         {/* Main Content */}
-        <section className="py-16">
+        <section className="py-14">
           <div className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="font-display font-semibold text-foreground flex items-center gap-2 mb-8">
-              <Users className="w-5 h-5 text-primary" />
-              {t('scholars.directory', 'Scholar Directory')}
-            </h2>
-            
-            {loading ? (
-                <SkeletonScholarGrid count={8} />
-            ) : filteredScholars.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                    {filteredScholars.map((scholar, index) => (
-                    <Link href={`/scholars/${scholar.id}`} key={scholar.id} className="group">
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            whileHover={{ y: -4 }}
-                            transition={{ delay: index * 0.05, duration: 0.3 }}
-                            className="relative bg-card hover:bg-card relative z-10 border border-border rounded-2xl p-6 transition-all h-full flex flex-col justify-between overflow-hidden shadow-sm hover:shadow-xl hover:border-primary/30"
+            {/* Inline Scholar Detail Panel */}
+            <div ref={detailRef}>
+              <AnimatePresence mode="wait">
+                {selectedScholar && (
+                  <motion.div
+                    key={selectedScholar.id}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    className="mb-10 bg-card rounded-3xl border-2 border-primary/30 p-6 sm:p-8 shadow-xl"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
+                      <div className="flex items-center gap-4">
+                        <div className="w-16 h-16 rounded-2xl overflow-hidden bg-primary/10 flex items-center justify-center border border-primary/20 shrink-0">
+                          {selectedScholar.photoUrl ? (
+                            <img
+                              src={selectedScholar.photoUrl}
+                              alt={selectedScholar.name}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <span className="text-2xl font-display font-bold text-primary">
+                              {selectedScholar.initials || selectedScholar.name.charAt(0)}
+                            </span>
+                          )}
+                        </div>
+                        <div>
+                          <Badge className="mb-1.5 bg-primary/10 text-primary border-0">
+                            <Shield className="w-3 h-3 mr-1" />
+                            {selectedScholar.specialization || (isBn ? 'যাচাইকৃত আলেম' : 'Verified Scholar')}
+                          </Badge>
+                          <h3 className="font-display text-2xl font-bold text-foreground m-0">
+                            {selectedScholar.name}
+                          </h3>
+                          {selectedScholar.institution && (
+                            <p className="text-xs font-medium text-primary/90 flex items-center gap-1.5 mt-1 mb-0">
+                              <Building2 className="w-3.5 h-3.5 text-secondary" />
+                              {selectedScholar.institution}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        {!selectedScholar.isFallback && (
+                          <Link href={`/scholars/${selectedScholar.id}`}>
+                            <Button variant="outline" size="sm" className="gap-1.5">
+                              <ExternalLink className="w-3.5 h-3.5" />
+                              {isBn ? 'পূর্ণ প্রোফাইল' : 'Full Profile'}
+                            </Button>
+                          </Link>
+                        )}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setSelectedScholar(null)}
+                          className="gap-1"
                         >
-                            {/* Decorative background element */}
-                            <div className="absolute -right-4 -top-4 w-24 h-24 bg-primary/5 rounded-full blur-2xl group-hover:bg-primary/10 transition-colors" />
-                            
-                            <div className="relative">
-                              <div className="flex items-center gap-4 mb-5">
-                                  <div className="w-16 h-16 rounded-2xl bg-linear-to-br from-primary/10 via-primary/5 to-secondary/10 flex items-center justify-center flex-shrink-0 border border-primary/10 group-hover:border-primary/30 transition-colors">
-                                      <span className="text-2xl font-display font-bold text-primary group-hover:scale-110 transition-transform">
-                                          {scholar.name.charAt(0)}
-                                      </span>
-                                  </div>
-                                  <div className="flex-1 min-w-0">
-                                      <h3 className="font-display font-bold text-foreground truncate text-lg group-hover:text-primary transition-colors">
-                                          {scholar.name}
-                                      </h3>
-                                      <div className="flex items-center gap-1.5 mt-1 text-primary">
-                                          <Shield className="w-3 h-3" />
-                                          <p className="text-xs font-semibold truncate uppercase tracking-wider">
-                                              {scholar.specialization || "Islamic Scholar"}
-                                          </p>
-                                      </div>
-                                  </div>
-                              </div>
-                              
-                              <p className="text-sm text-muted-foreground line-clamp-2 mb-6 italic">
-                                {isBengali 
-                                  ? `একজন বিশিষ্ট ইসলামী স্কলার যিনি ${scholar.specialization || 'দ্বীনী ইলম'} নিয়ে নিরলস কাজ করছেন।`
-                                  : `A distinguished Islamic scholar dedicated to ${scholar.specialization || 'sacred knowledge'}.`}
-                              </p>
-                            </div>
-                            
-                            <div className="relative mt-auto pt-4 border-t border-border/60 flex justify-between items-center text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">
-                                <div className="flex items-center gap-1.5">
-                                    <Mail className="w-3.5 h-3.5" />
-                                    <span className="truncate max-w-[120px]">{scholar.email}</span>
-                                </div>
-                                <div className="flex items-center gap-1 text-primary font-bold">
-                                  {isBengali ? 'বিস্তারিত' : 'Details'}
-                                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                                </div>
-                            </div>
-                        </motion.div>
-                    </Link>
-                    ))}
-                </div>
+                          <X className="w-4 h-4" />
+                          {isBn ? 'বন্ধ করুন' : 'Close'}
+                        </Button>
+                      </div>
+                    </div>
+
+                    <p className="text-muted-foreground text-sm sm:text-base leading-relaxed mb-4">
+                      {selectedScholar.bio ||
+                        (isBn
+                          ? `${selectedScholar.name} কুরআন ও সহীহ সুন্নাহর আলোকে "${selectedScholar.specialization || 'দ্বীনি ফিকহ ও মাসআলা'}" বিষয়ে প্রামাণিক গবেষণা ও বিভ্রান্তি নিরসনে কাজ করছেন।`
+                          : `${selectedScholar.name} contributes verified, evidence-based research in "${selectedScholar.specialization || 'Islamic Jurisprudence'}" grounded in the Quran and authentic Sunnah.`)}
+                    </p>
+
+                    {selectedScholar.notableWorks && (
+                      <div className="p-3.5 rounded-xl bg-primary/5 border border-primary/15 flex items-center gap-2 mb-4 text-sm text-foreground/90">
+                        <Award className="w-4 h-4 text-secondary shrink-0" />
+                        <span>
+                          <strong>{isBn ? 'উল্লেখযোগ্য রচনা ও ক্ষেত্র: ' : 'Notable Works & Focus: '}</strong>
+                          {selectedScholar.notableWorks}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground pt-4 border-t border-border/70">
+                      <span className="flex items-center gap-1.5">
+                        <Mail className="w-3.5 h-3.5 text-primary" />
+                        {selectedScholar.email}
+                      </span>
+                      <Link
+                        href={`/archive?q=${encodeURIComponent(selectedScholar.name.split(' ').slice(-2)[0] || selectedScholar.name)}`}
+                        className="text-primary font-medium hover:underline"
+                      >
+                        {isBn ? 'আর্কাইভে সংশ্লিষ্ট আলোচনা দেখুন →' : 'View related rulings in Archive →'}
+                      </Link>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            <h2 className="font-display font-semibold text-foreground flex items-center gap-2 mb-8 mt-0">
+              <Users className="w-5 h-5 text-primary" />
+              {isBn
+                ? 'বিশ্বস্ত আলেম ডিরেক্টরি (কার্ডে ক্লিক করে এখানেই বিস্তারিত দেখুন)'
+                : 'Trusted Scholar Directory (Click any card to inspect inline)'}
+            </h2>
+
+            {loading ? (
+              <SkeletonScholarGrid count={6} />
+            ) : filteredScholars.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredScholars.map((scholar, idx) => (
+                  <ScholarProfileCard
+                    key={scholar.id}
+                    name={scholar.name}
+                    initials={scholar.initials || scholar.name.charAt(0)}
+                    photoUrl={scholar.photoUrl}
+                    institution={scholar.institution}
+                    specialization={scholar.specialization || (isBn ? 'ইসলামী স্কলার' : 'Islamic Scholar')}
+                    bio={
+                      scholar.bio ||
+                      (isBn
+                        ? `একজন বিশিষ্ট ইসলামী স্কলার যিনি ${scholar.specialization || 'দ্বীনী ইলম'} নিয়ে কাজ করছেন।`
+                        : `A distinguished Islamic scholar dedicated to ${scholar.specialization || 'sacred knowledge'}.`)
+                    }
+                    tags={scholar.tags}
+                    notableWorks={scholar.notableWorks}
+                    worksCount={scholar.worksCount}
+                    bannerGradient={scholar.bannerGradient}
+                    isBn={isBn}
+                    isActive={selectedScholar?.id === scholar.id}
+                    actionLabel={
+                      selectedScholar?.id === scholar.id
+                        ? isBn ? 'বন্ধ করুন' : 'Close'
+                        : isBn ? 'বিস্তারিত দেখুন' : 'Inspect Profile'
+                    }
+                    delay={idx * 0.04}
+                    onClick={() => handleSelectScholar(scholar)}
+                  />
+                ))}
+              </div>
             ) : (
-                <div className="text-center py-24 text-muted-foreground">
-                    <BookOpen className="w-12 h-12 mx-auto mb-4 opacity-30" />
-                    <p>No scholars found matching your criteria.</p>
-                </div>
+              <div className="text-center py-20 text-muted-foreground">
+                <BookOpen className="w-12 h-12 mx-auto mb-4 opacity-30" />
+                <p>{isBn ? 'কোনো আলেম পাওয়া যায়নি।' : 'No scholars found matching your criteria.'}</p>
+              </div>
             )}
           </div>
         </section>
 
-        {/* Scholarly Disclaimer */}
         <section className="py-8 bg-muted/30 mt-auto">
           <div className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8">
             <ScholarDisclaimer />

@@ -1,161 +1,169 @@
-"use client"
+'use client';
 
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { 
-  Scale, 
-  BookMarked, 
-  Users, 
-  Landmark, 
-  Clock, 
-  Shield,
-  ArrowRight
+import {
+  Sparkles,
+  BookOpen,
+  HeartHandshake,
+  Coins,
+  Scale,
+  Landmark,
+  ArrowRight,
 } from 'lucide-react';
 import Link from 'next/link';
+import { SectionBackdrop } from '@/components/shared/SectionBackdrop';
 
 const item = {
-  hidden: { opacity: 0, y: 20 },
+  hidden: { opacity: 0, y: 16 },
   show: { opacity: 1, y: 0 },
 };
 
 export const FeaturedCategories = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isBn = i18n.language === 'bn';
 
   const categories = [
     {
+      icon: Sparkles,
+      titleBn: 'আকীদা ও তাওহীদ',
+      titleEn: 'Aqidah & Creed Clarity',
+      descBn: 'তাওহীদ, শিরক, বিদআত, উসিলা ও আকীদার স্পর্শকাতর বিষয়ে বিভ্রান্তি নিরসন।',
+      descEn: 'Clarifying Creed, Tawheed, Bid’ah, and common misconceptions with authentic evidence.',
+      count: 42,
+      color: 'primary',
+      href: '/topics',
+    },
+    {
+      icon: BookOpen,
+      titleBn: 'নামাজ, রোজা ও ইবাদত',
+      titleEn: 'Prayer, Fasting & Worship',
+      descBn: 'তারাবীহ, রাফউল ইয়াদাইন, আমীন, কুনূত ও ইবাদতের ফিকহী মতভেদের সহজ সমাধান।',
+      descEn: 'Practical consensus and respectful Ikhtilaf on Tarawih, prayer details, and fasting.',
+      count: 68,
+      color: 'secondary',
+      href: '/topics',
+    },
+    {
+      icon: HeartHandshake,
+      titleBn: 'পারিবারিক ও সামাজিক মাসআলা',
+      titleEn: 'Family & Social Issues',
+      descBn: 'বিয়ে, তালাক, পর্দা, মীরাছ, সামাজিক আচার-অনুষ্ঠান ও মিলাদ-কিয়াম প্রসঙ্গ।',
+      descEn: 'Guidance on marriage, inheritance, social customs, and avoiding harmful innovations.',
+      count: 54,
+      color: 'primary',
+      href: '/topics',
+    },
+    {
+      icon: Coins,
+      titleBn: 'হালাল-হারাম ও অর্থনীতি',
+      titleEn: 'Halal-Haram & Finance',
+      descBn: 'ব্যাংকিং, সুদ, ব্যবসা, অনলাইন আয় ও যাকাতের সমসাময়িক ফতোয়া ও সারমর্ম।',
+      descEn: 'Verified guidance on banking, interest, modern trade, digital income, and Zakat.',
+      count: 39,
+      color: 'secondary',
+      href: '/tools',
+    },
+    {
       icon: Scale,
-      titleKey: 'categories.justice.title',
-      descriptionKey: 'categories.justice.description',
-      count: 87,
+      titleBn: 'ইখতিলাফের আদব ও উসূল',
+      titleEn: 'Ethics of Disagreement',
+      descBn: 'মাযহাব বনাম লা-মাযহাব বিতর্ক, হাদীস যাচাই এবং মতভেদে ভ্রাতৃত্ব রক্ষার নীতি।',
+      descEn: 'How classical schools interact, Hadith grading basics, and preserving Muslim unity.',
+      count: 31,
       color: 'primary',
-      href: '/topics',
-    },
-    {
-      icon: Clock,
-      titleKey: 'categories.gradualism.title',
-      descriptionKey: 'categories.gradualism.description',
-      count: 45,
-      color: 'secondary',
-      href: '/topics',
-    },
-    {
-      icon: Users,
-      titleKey: 'categories.unity.title',
-      descriptionKey: 'categories.unity.description',
-      count: 62,
-      color: 'primary',
-      href: '/topics',
-    },
-    {
-      icon: BookMarked,
-      titleKey: 'categories.methodology.title',
-      descriptionKey: 'categories.methodology.description',
-      count: 93,
-      color: 'secondary',
       href: '/methodology',
     },
     {
       icon: Landmark,
-      titleKey: 'categories.state.title',
-      descriptionKey: 'categories.state.description',
-      count: 56,
-      color: 'primary',
-      href: '/topics',
-    },
-    {
-      icon: Shield,
-      titleKey: 'categories.doubts.title',
-      descriptionKey: 'categories.doubts.description',
-      count: 78,
+      titleBn: 'ইসলামী শাসনব্যবস্থা (সিয়াসাহ)',
+      titleEn: 'Islamic Governance (Dedicated)',
+      descBn: 'শূরা, ন্যায়বিচার, তাদরীজ ও ইসলামী রাষ্ট্রচিন্তার ওপর আমাদের স্বতন্ত্র বিভাগ।',
+      descEn: 'Visit our dedicated Islamic Governance hub for Shura, justice, and political fiqh.',
+      count: 48,
       color: 'secondary',
-      href: '/archive',
+      href: '/governance',
     },
   ];
 
   return (
-    <section className="relative overflow-hidden py-24 relative bg-muted/20">
-      {/* Subtle divider */}
+    <section className="relative overflow-hidden py-20 bg-muted/20">
+      <SectionBackdrop
+        pattern="default"
+        patternOpacityClass="opacity-35"
+        arabicWatermark="وَتَعَاوَنُوا عَلَى الْبِرِّ"
+      />
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
 
-      {/* Section Calligraphy Watermark */}
-      <div className="absolute top-6 sm:top-8 left-0 right-0 text-center w-full px-4 opacity-[0.045] dark:opacity-[0.06] pointer-events-none select-none z-0 overflow-hidden">
-        <span className="font-arabic font-bold text-foreground leading-tight block max-w-4xl mx-auto text-2xl sm:text-4xl md:text-5xl lg:text-6xl tracking-wide">
-          وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ
-        </span>
-      </div>
-
-      {/* Grand Arabic Watermark — Middle Centered */}
-      <div className="absolute top-1/2 -translate-y-1/2 left-0 right-0 text-center w-full px-4 opacity-[0.035] dark:opacity-[0.048] pointer-events-none select-none z-0 overflow-hidden">
-        <span className="font-arabic font-bold text-foreground leading-none block max-w-6xl mx-auto text-6xl sm:text-8xl md:text-9xl lg:text-[10rem] tracking-wider whitespace-nowrap">
-          وَتَعَاوَنُوا عَلَى الْبِرِّ
-        </span>
-      </div>
-
-      <div className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
+      <div className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           className="text-center mb-14"
         >
           <span className="inline-block px-4 py-1.5 rounded-full bg-secondary/10 text-secondary text-sm font-medium mb-4">
-            {t('categories.badge')}
+            {isBn ? 'বিষয়ভিত্তিক সমাধান' : 'Explore By Subject'}
           </span>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-4">
-            {t('categories.title')}
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-4 mt-0">
+            {isBn ? 'যেসব বিষয়ে বিভ্রান্তি দূর করা হয়' : 'Key Areas of Clarified Rulings'}
           </h2>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            {t('categories.subtitle')}
+          <p className="text-muted-foreground text-base sm:text-lg max-w-2xl mx-auto">
+            {isBn
+              ? 'আকীদা ও ইবাদত থেকে শুরু করে অর্থনীতি ও ইসলামী শাসনব্যবস্থা — প্রতিটি বিষয়ের যাচাইকৃত সারমর্ম'
+              : 'From daily worship and family rulings to finance and our dedicated Islamic Governance hub'}
           </p>
         </motion.div>
 
-        {/* Categories Grid */}
         <motion.div
           initial="hidden"
           whileInView="show"
           viewport={{ once: true }}
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
         >
-          {categories.map((category) => (
-            <motion.div key={category.titleKey} variants={item}>
-              <Link
-                href={category.href}
-                className="group block category-card h-full hover:shadow-lg"
-              >
-                <div className="relative z-10 h-full flex flex-col">
-                  {/* Icon + count row */}
+          {categories.map((cat) => (
+            <motion.div key={cat.titleEn} variants={item}>
+              <Link href={cat.href} className="group block category-card h-full">
+                <div className="h-full flex flex-col">
                   <div className="flex items-start justify-between mb-5">
-                    <div 
-                      className={`w-12 h-12 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 ${
-                        category.color === 'primary' 
-                          ? 'bg-primary/10 text-primary' 
+                    <div
+                      className={`w-12 h-12 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105 ${
+                        cat.color === 'primary'
+                          ? 'bg-primary/10 text-primary'
                           : 'bg-secondary/10 text-secondary'
                       }`}
                     >
-                      <category.icon className="w-6 h-6" />
+                      <cat.icon className="w-6 h-6" />
                     </div>
-                    <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
-                      category.color === 'primary'
-                        ? 'bg-primary/8 text-primary'
-                        : 'bg-secondary/8 text-secondary'
-                    }`}>
-                      {category.count}
+                    <span
+                      className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+                        cat.color === 'primary'
+                          ? 'bg-primary/10 text-primary'
+                          : 'bg-secondary/10 text-secondary'
+                      }`}
+                    >
+                      {cat.count}
                     </span>
                   </div>
-                  
-                  <h3 className="font-display text-lg font-semibold text-foreground mb-2 group-hover:text-primary transition-colors">
-                    {t(category.titleKey)}
+
+                  <h3 className="font-display text-lg font-semibold text-foreground mb-2 mt-0 group-hover:text-primary transition-colors">
+                    {isBn ? cat.titleBn : cat.titleEn}
                   </h3>
-                  
-                  <p className="text-muted-foreground text-sm leading-relaxed flex-1">
-                    {t(category.descriptionKey)}
+
+                  <p className="text-muted-foreground text-sm leading-relaxed flex-1 mb-0">
+                    {isBn ? cat.descBn : cat.descEn}
                   </p>
-                  
+
                   <div className="mt-4 flex items-center gap-1 text-xs font-medium text-muted-foreground group-hover:text-primary transition-colors">
-                    <span>{t('common.discussions')}</span>
-                    <ArrowRight className="w-3 h-3 -translate-x-1 group-hover:translate-x-0 transition-transform" />
+                    <span>
+                      {cat.href === '/governance'
+                        ? isBn
+                          ? 'স্বতন্ত্র বিভাগ দেখুন'
+                          : 'Open Governance Hub'
+                        : t('common.discussions')}
+                    </span>
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </div>
                 </div>
               </Link>
@@ -163,7 +171,6 @@ export const FeaturedCategories = () => {
           ))}
         </motion.div>
       </div>
-      <div className="absolute inset-0 islamic-pattern opacity-50 pointer-events-none" />
-</section>
+    </section>
   );
 };

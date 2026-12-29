@@ -63,9 +63,10 @@ export const LanguageSwitcher = ({ variant = 'dropdown', className }: LanguageSw
           className
         )}
         title={i18n.language === 'en' ? 'বাংলা' : 'English'}
+        suppressHydrationWarning
       >
         <Globe className="w-4 h-4" />
-        <span>{currentLang.nativeName}</span>
+        <span suppressHydrationWarning>{currentLang.nativeName}</span>
       </button>
     );
   }

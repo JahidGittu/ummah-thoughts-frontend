@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="skyTad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#051914"/>
+      <stop offset="55%" stop-color="#0d3528"/>
+      <stop offset="85%" stop-color="#4b3a17"/>
+      <stop offset="100%" stop-color="#855213"/>
+    </linearGradient>
+    <radialGradient id="dawnSun" cx="50%" cy="76%" r="52%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.55"/>
+      <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#051914" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="starsTad" width="100" height="100" patternUnits="userSpaceOnUse">
+      <circle cx="20" cy="24" r="1.2" fill="#fde68a" fill-opacity="0.35"/>
+      <circle cx="72" cy="48" r="1" fill="#a7f3d0" fill-opacity="0.3"/>
+      <circle cx="48" cy="82" r="1.4" fill="#fbbf24" fill-opacity="0.25"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="720" fill="url(#skyTad)"/>
+  <rect width="1280" height="460" fill="url(#starsTad)"/>
+  <rect width="1280" height="720" fill="url(#dawnSun)"/>
+  <!-- Crescent Moon -->
+  <path d="M675 130 A56 56 0 1 0 735 205 A46 46 0 1 1 675 130 Z" fill="#fde68a" fill-opacity="0.9"/>
+  <!-- Stepping Colonnade Arches representing Gradual Reform (Tadarruj) -->
+  <path d="M0 720 L0 360 Q140 240 280 360 L280 720 Z" fill="#041510" fill-opacity="0.72"/>
+  <path d="M260 720 L260 320 Q450 180 640 320 L640 720 Z" fill="#061c15" fill-opacity="0.62"/>
+  <path d="M640 720 L640 320 Q830 180 1020 320 L1020 720 Z" fill="#061c15" fill-opacity="0.62"/>
+  <path d="M1000 720 L1000 360 Q1140 240 1280 360 L1280 720 Z" fill="#041510" fill-opacity="0.72"/>
+  <!-- Subtle Gold Arch Borders -->
+  <path d="M260 720 L260 320 Q450 180 640 320" fill="none" stroke="#fbbf24" stroke-opacity="0.45" stroke-width="2"/>
+  <path d="M640 320 Q830 180 1020 320 L1020 720" fill="none" stroke="#fbbf24" stroke-opacity="0.45" stroke-width="2"/>
+  <!-- Foreground Courtyard Line -->
+  <line x1="0" y1="620" x2="1280" y2="620" stroke="#34d399" stroke-opacity="0.28" stroke-width="1.5"/>
+</svg>

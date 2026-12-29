@@ -1,101 +1,86 @@
-"use client"
+'use client';
 
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { Compass, BookOpen, Users, Gavel } from 'lucide-react';
+import { Compass, MessageCircleQuestion, BookCheck, ShieldCheck } from 'lucide-react';
+import { SectionBackdrop } from '@/components/shared/SectionBackdrop';
 
 export const HowToUseGuide = () => {
   const { i18n } = useTranslation();
-  const isBengali = i18n.language === 'bn';
+  const isBn = i18n.language === 'bn';
 
   const steps = [
     {
       number: '01',
-      icon: BookOpen,
-      titleEn: 'Understand the Topic',
-      titleBn: 'বিষয়টি বুঝুন',
-      descEn: 'Read the foundational content and core evidences from Quran and Sunnah.',
-      descBn: 'কুরআন ও সুন্নাহ থেকে মৌলিক বিষয়বস্তু ও মূল দলীল পড়ুন।'
+      icon: MessageCircleQuestion,
+      titleEn: 'Collect the Real Dispute',
+      titleBn: 'প্রচলিত বিবাদ ও প্রশ্ন চিহ্নিত করা',
+      descEn: 'We identify everyday fiqh, aqidah, and social issues causing confusion and conflict among Muslims.',
+      descBn: 'মুসলিম সমাজে যেসব আমল, আকীদা ও সামাজিক বিষয় নিয়ে সাধারণ মানুষের মধ্যে ঝগড়া-বিবাদ চলছে তা সংগ্রহ করা হয়।',
     },
     {
       number: '02',
-      icon: Users,
-      titleEn: 'Compare Scholarly Opinions',
-      titleBn: 'আলেমদের মতামত তুলনা করুন',
-      descEn: 'Study different scholarly perspectives and their reasoning.',
-      descBn: 'বিভিন্ন আলেমদের দৃষ্টিভঙ্গি ও তাদের যুক্তি অধ্যয়ন করুন।'
+      icon: BookCheck,
+      titleEn: 'Cross-Check Trusted Scholars & Dalil',
+      titleBn: 'কুরআন-হাদীস ও বিশ্বস্ত আলেমদের মত যাচাই',
+      descEn: 'Every issue is cross-verified across Quran, Sahih Hadith, and the published works of our trusted scholar panel.',
+      descBn: 'কুরআন, সহীহ হাদীস এবং ড. খন্দকার আবদুল্লাহ জাহাঙ্গীর, শায়খ আহমাদুল্লাহ, মাওলানা আবদুল মালেকসহ মূলধারার আলেমদের মতামত মিলিয়ে দেখা হয়।',
     },
     {
       number: '03',
-      icon: Gavel,
-      titleEn: 'Study Real-World Application',
-      titleBn: 'বাস্তব প্রয়োগ অধ্যয়ন করুন',
-      descEn: 'Learn how principles apply in contemporary contexts with wisdom.',
-      descBn: 'প্রজ্ঞার সাথে সমসাময়িক প্রেক্ষাপটে মূলনীতি কীভাবে প্রযোজ্য তা শিখুন।'
-    }
+      icon: ShieldCheck,
+      titleEn: 'Publish the Final Verified Summary',
+      titleBn: 'সহজ ভাষায় চূড়ান্ত সারমর্ম প্রকাশ',
+      descEn: 'We present a clear, non-sectarian summary showing what is agreed upon and where respectful ikhtilaf exists.',
+      descBn: 'তর্ক-বিতর্ক না বাড়িয়ে সাধারণ মানুষের বোঝার উপযোগী চূড়ান্ত সমাধান ও কোথায় বৈধ ইখতিলাফ রয়েছে তা স্পষ্ট তুলে ধরা হয়।',
+    },
   ];
 
   return (
     <section className="relative overflow-hidden py-20 bg-gradient-to-b from-background to-muted/30">
-      {/* Section Calligraphy Watermark — Bil Hikmah */}
-      <div className="absolute top-10 left-1/2 -translate-x-1/2 text-center w-full opacity-[0.035] dark:opacity-[0.045] pointer-events-none select-none z-0">
-        <span className="font-arabic font-bold text-foreground leading-none block whitespace-nowrap text-[9vw] sm:text-[12vw]">
-          ادْعُ إِلَىٰ سَبِيلِ رَبِّكَ بِالْحِكْمَةِ
-        </span>
-      </div>
-
-      {/* Section Calligraphy Watermark */}
-      <div className="absolute top-6 sm:top-8 left-0 right-0 text-center w-full px-4 opacity-[0.045] dark:opacity-[0.06] pointer-events-none select-none z-0 overflow-hidden">
-        <span className="font-arabic font-bold text-foreground leading-tight block max-w-4xl mx-auto text-2xl sm:text-4xl md:text-5xl lg:text-6xl tracking-wide">
-          ادْعُ إِلَىٰ سَبِيلِ رَبِّكَ بِالْحِكْمَةِ
-        </span>
-      </div>
-
-      {/* Grand Arabic Watermark — Middle Centered */}
-      <div className="absolute top-1/2 -translate-y-1/2 left-0 right-0 text-center w-full px-4 opacity-[0.035] dark:opacity-[0.048] pointer-events-none select-none z-0 overflow-hidden">
-        <span className="font-arabic font-bold text-foreground leading-none block max-w-6xl mx-auto text-6xl sm:text-8xl md:text-9xl lg:text-[10rem] tracking-wider whitespace-nowrap">
-          ادْعُ إِلَىٰ سَبِيلِ رَبِّكَ
-        </span>
-      </div>
+      <SectionBackdrop
+        pattern="arch"
+        patternOpacityClass="opacity-40"
+        arabicWatermark="ادْعُ إِلَىٰ سَبِيلِ رَبِّكَ"
+      />
 
       <div className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           className="text-center mb-12"
         >
-          <div className="badge-islamic mb-5 hover:border-secondary/50 transition-all">
+          <div className="badge-islamic mb-4">
             <Compass className="w-4 h-4" />
-            {isBengali ? 'কীভাবে ব্যবহার করবেন' : 'How to Use Ummah Thoughts'}
+            {isBn ? 'আমাদের যাচাইকরণ প্রক্রিয়া' : 'How Verification Works'}
           </div>
-          <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground mb-3">
-            {isBengali ? 'আমাদের পদ্ধতি অনুসরণ করুন' : 'Follow Our Methodology'}
+          <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground mb-3 mt-0">
+            {isBn ? 'কীভাবে আমরা একটি বিবাদের সমাধান তৈরি করি' : 'How We Resolve Disputed Issues'}
           </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto text-base sm:text-lg">
-            {isBengali 
-              ? 'আমরা আপনাকে কী ভাবতে হবে তা শেখাই না, কীভাবে ভাবতে হবে তা শেখাই'
-              : "We teach you how to think, not what to think"
-            }
+          <p className="text-muted-foreground max-w-2xl mx-auto text-base">
+            {isBn
+              ? '৩ ধাপের স্বচ্ছ যাচাই প্রক্রিয়া — আবেগ নয়, প্রামাণিক দলীল ও আলেমদের সমন্বিত সারমর্ম'
+              : 'A transparent 3-step verification pipeline built on evidence and scholar consensus'}
           </p>
         </motion.div>
 
         <div className="max-w-4xl mx-auto">
           <div className="relative">
-            {/* Connection Line */}
-            <div className="absolute left-[2.75rem] top-12 bottom-12 w-0.5 bg-gradient-to-b from-primary via-secondary to-primary/50 hidden md:block" />
+            {/* Connection Line stops cleanly at last icon center */}
+            <div className="hidden md:block absolute left-7 top-7 bottom-7 w-0.5 bg-gradient-to-b from-primary via-secondary to-primary/30" />
 
-            <div className="space-y-8">
+            <div className="space-y-6">
               {steps.map((step, index) => (
                 <motion.div
                   key={step.number}
-                  initial={{ opacity: 0, x: -20 }}
+                  initial={{ opacity: 0, x: -16 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: index * 0.2 }}
+                  transition={{ delay: index * 0.12 }}
                   className="flex items-start gap-6"
                 >
-                  <div className="relative flex-shrink-0">
+                  <div className="relative flex-shrink-0 z-10">
                     <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center shadow-lg">
                       <step.icon className="w-7 h-7 text-primary-foreground" />
                     </div>
@@ -103,12 +88,12 @@ export const HowToUseGuide = () => {
                       {step.number}
                     </span>
                   </div>
-                  <div className="card-islamic-glow relative overflow-hidden p-7 rounded-2xl border border-border/80 hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/15 transition-all duration-300 group shadow-md flex-1">
-                    <h3 className="font-display text-lg font-semibold text-foreground mb-2">
-                      {isBengali ? step.titleBn : step.titleEn}
+                  <div className="card-islamic-glow p-6 rounded-2xl border border-border/80 flex-1">
+                    <h3 className="font-display text-lg font-semibold text-foreground mb-1.5 mt-0">
+                      {isBn ? step.titleBn : step.titleEn}
                     </h3>
-                    <p className="text-muted-foreground leading-relaxed">
-                      {isBengali ? step.descBn : step.descEn}
+                    <p className="text-muted-foreground leading-relaxed text-sm mb-0">
+                      {isBn ? step.descBn : step.descEn}
                     </p>
                   </div>
                 </motion.div>
@@ -116,22 +101,15 @@ export const HowToUseGuide = () => {
             </div>
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="mt-12 text-center"
-          >
-            <p className="text-sm text-muted-foreground italic max-w-lg mx-auto">
-              {isBengali 
-                ? '"এই পদ্ধতি পাঠককে স্বাধীন চিন্তাবিদ হিসেবে গড়ে তোলে, অন্ধ অনুসারী নয়।"'
-                : '"This methodology builds independent thinkers, not blind followers."'
-              }
+          <div className="mt-10 text-center">
+            <p className="text-sm text-muted-foreground italic max-w-lg mx-auto mb-0">
+              {isBn
+                ? '"দলীল জানুন, আলেমদের সম্মান করুন — অযথা বিবাদ ও বিভক্তি থেকে বাঁচুন।"'
+                : '"Respect authentic evidence, honor trusted scholars — avoid needless division."'}
             </p>
-          </motion.div>
+          </div>
         </div>
       </div>
-      <div className="absolute inset-0 islamic-pattern-arch opacity-50 pointer-events-none" />
     </section>
   );
 };

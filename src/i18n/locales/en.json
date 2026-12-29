@@ -1,7 +1,10 @@
 {
+  "app": {
+    "tagline": "Scholar-Verified Clarity"
+  },
   "common": {
     "search": "Search",
-    "exploreArchive": "Explore Archive",
+    "exploreArchive": "Explore Rulings",
     "copy": "Copy",
     "copied": "Copied",
     "newQuote": "New Quote",
@@ -9,11 +12,17 @@
     "discussions": "discussions",
     "learnMore": "Learn More",
     "goBack": "Go Back",
-    "returnToArchive": "Return to Archive"
+    "returnToArchive": "Return to Archive",
+    "signIn": "Sign In",
+    "logout": "Logout",
+    "close": "Close",
+    "menu": "Menu",
+    "toggleTheme": "Toggle theme"
   },
   "nav": {
     "archive": "Archive",
     "topics": "Topics",
+    "governance": "Governance",
     "debates": "Debates",
     "tools": "Tools",
     "scholars": "Scholars",
@@ -134,81 +143,81 @@
     }
   },
   "hero": {
-    "badge": "Digital Repository for Islamic Thought",
-    "title1": "Explore the",
-    "titleHighlight": "Wisdom",
-    "title2": "of Islamic Governance",
-    "subtitle": "A curated archive of scholarly discussions on Islamic political thought, ideological clarity, and the methodology of implementing Shariah.",
-    "searchPlaceholder": "Search for",
+    "badge": "Verified by Trusted Ahle Sunnah Scholars",
+    "title1": "Leave the Noise Behind —",
+    "titleHighlight": "Verified Light",
+    "title2": "Keeps Faith Aligned.",
+    "subtitle": "Resolving everyday Muslim disagreements by cross-checking Quran & Sunnah evidences across trusted scholars like Dr. Abdullah Jahangir (rh.), Shaykh Ahmadullah, and Mufti Abdul Malek.",
+    "searchPlaceholder": "Search",
     "stats": {
-      "discussions": "Discussions",
-      "scholars": "Scholars",
-      "topics": "Topics"
+      "discussions": "Verified Rulings",
+      "scholars": "Trusted Scholars",
+      "topics": "Dalil-Backed"
     }
   },
   "searchTerms": {
-    "leadership": "Leadership in Islam",
-    "gradualism": "Gradualism (Tadrij)",
-    "political": "Political Wisdom",
-    "shariah": "Shariah Governance",
-    "unity": "Unity of Ummah"
+    "leadership": "Tarawih 8 vs 20 Rakats",
+    "gradualism": "Raf-ul-Yadain & Ameen",
+    "political": "Bank Interest & Riba",
+    "shariah": "Milad, Qiyam & Sunnah",
+    "unity": "Adab of Ikhtilaf"
   },
   "foundations": {
     "badge": "Core Pillars",
-    "title": "Foundations of Islamic Politics",
-    "subtitle": "Understanding the fundamental principles that guide Islamic political thought and governance",
+    "title": "Foundations of Scholarly Clarity",
+    "subtitle": "Our evidence-backed framework for ending everyday disputes and nurturing unity",
     "tawheed": {
-      "title": "Tawheed-Based State",
-      "description": "Allah's Sovereignty as the foundation of all governance. The state exists to implement Divine Will and establish justice."
+      "title": "Quran & Authentic Sunnah",
+      "description": "Every verified summary is rooted directly in the Book of Allah and authentic Prophetic tradition."
     },
     "prophetic": {
-      "title": "Prophetic Leadership",
-      "description": "The model from Sunnah - leadership based on consultation, mercy, justice, and accountability to both Allah and the people."
+      "title": "Adab al-Ikhtilaf Ethics",
+      "description": "Distinguishing strict consensus from valid scholarly differences so communities avoid hostility."
     },
     "khilafah": {
-      "title": "Objective of Khilafah",
-      "description": "Understanding the Islamic governance system, its historical forms, and its essential objectives in any era."
+      "title": "Dedicated Siyasah Hub",
+      "description": "Exploring Islamic governance, Shura, justice, and accountability thoroughly in its own menu section."
     },
     "shariah": {
-      "title": "Shariah Implementation",
-      "description": "The gradual methodology of implementing Islamic law - wisdom, patience, and understanding societal readiness."
+      "title": "Zero Takfeer & Zero Noise",
+      "description": "Respecting all recognized mainstream Sunni madhhabs without sectarian bias or fanaticism."
     }
   },
   "featuredTopic": {
-    "badge": "Today's Featured Topic",
+    "badge": "Today's Featured Ruling",
     "evidences": "Evidences",
-    "discussions": "Discussions",
-    "readMore": "Read Full Discussion",
-    "scholarOpinions": "Scholar Opinions",
-    "viewAllOpinions": "View All Opinions"
+    "discussions": "Scholar Clips",
+    "readMore": "Read Full Summary",
+    "scholarOpinions": "Verified Panel",
+    "viewAllOpinions": "View All Scholars"
   },
   "faq": {
     "badge": "Common Questions",
     "title": "Frequently Asked Questions",
-    "subtitle": "Quick answers to the most commonly asked questions about Islamic politics",
+    "subtitle": "Clear answers on how we verify disputed Islamic topics across trusted scholars",
     "readMore": "Read more",
-    "viewAll": "View All Questions"
+    "viewAll": "Explore Archive"
   },
   "resources": {
-    "badge": "Free Downloads",
-    "title": "Downloadable Resources",
-    "subtitle": "Access our collection of guides, research papers, and educational materials",
-    "downloads": "downloads",
-    "download": "Download",
-    "viewAll": "View All Resources"
+    "badge": "Verified Briefs",
+    "title": "Concise Study & Ruling Briefs",
+    "subtitle": "Inspect clear summaries in a clean modal view or share headlines directly",
+    "downloads": "reads",
+    "download": "View",
+    "viewAll": "View All Briefs"
   },
   "statusBar": {
-    "recentlyAdded": "Recently Added",
-    "mostRead": "Most Read Topics",
-    "newScholars": "New Scholars",
+    "recentlyAdded": "Recently Verified",
+    "mostRead": "Most Read Rulings",
+    "newScholars": "Verification Panel",
     "views": "views",
-    "justJoined": "Just joined",
+    "justJoined": "Verified Authority",
     "viewAllScholars": "View all scholars"
   },
   "categories": {
-    "title": "Featured Categories",
-    "subtitle": "Navigate through curated discussions organized by key themes in Islamic political thought",
-    "badge": "Explore Topics",
+    "title": "Verified Topic Categories",
+    "subtitle": "Browse trusted rulings across everyday worship, aqeedah, economics, social customs, and governance",
+    "badge": "Explore Rulings",
     "justice": {
       "title": "Justice & Governance",
       "description": "Understanding Islamic principles of just leadership and societal governance."
@@ -253,10 +262,10 @@
     "badge": "Understanding Through Analogy"
   },
   "footer": {
-    "description": "A digital repository dedicated to preserving and sharing scholarly discussions on Islamic political thought, governance, and the methodology of implementing Shariah with wisdom.",
-    "archive": "Archive",
-    "allDiscussions": "All Discussions",
-    "categories": "Categories",
+    "description": "Resolving everyday Muslim confusion and disagreements through verified consensus and clear summaries from trusted Ahle Sunnah scholars.",
+    "archive": "Explore",
+    "allDiscussions": "Verified Archive",
+    "categories": "Disputed Topics",
     "debates": "Scholarly Debates",
     "timeline": "Timeline",
     "resources": "Resources",
@@ -264,7 +273,10 @@
     "methodology": "Methodology",
     "submitQuestion": "Submit a Question",
     "contact": "Contact",
-    "copyright": "Ummah Thoughts. Preserving Islamic Knowledge."
+    "stayUpdated": "Stay Updated",
+    "newsletterDesc": "New verified rulings, scholar summaries & clarity briefs — delivered to your inbox.",
+    "subscribe": "Subscribe",
+    "copyright": "Ummah Thoughts. Preserving Scholarly Clarity."
   },
   "notFound": {
     "title": "Page not found",
@@ -279,8 +291,8 @@
     "bn": "বাংলা"
   },
   "archive": {
-    "title": "Archive Explorer",
-    "subtitle": "Browse through our comprehensive collection of scholarly discussions on Islamic political thought",
+    "title": "Anchored in Proof, Clear in Sight — Solutions Ready in One Click's Light.",
+    "subtitle": "Browse everyday disputed issues, watch 4-column scholar video briefs, and read full evidences right in one view.",
     "searchPlaceholder": "Search discussions, topics, scholars...",
     "filters": "Filters",
     "clearAll": "Clear all",
@@ -314,8 +326,8 @@
   },
   "topics": {
     "badge": "Topic Explorer",
-    "title": "Browse Topics",
-    "subtitle": "Explore discussions organized by themes in Islamic political thought",
+    "title": "Every Question Met with Proof — Clarity Over Confusion",
+    "subtitle": "Browse disputed issues by theme and read scholar-verified answers inline.",
     "discussions": "discussions",
     "preview": "Topic Preview",
     "exploreTopic": "Explore This Topic",
@@ -324,9 +336,9 @@
     "scholars": "Scholars"
   },
   "scholars": {
-    "badge": "Scholar Directory",
-    "title": "Our Scholars",
-    "subtitle": "Learn from the wisdom of classical and contemporary Islamic scholars",
+    "badge": "Trusted Scholar Panel",
+    "title": "Guided by Trusted Voices — Truth Where Every Heart Rejoices.",
+    "subtitle": "Discover the respected classical and contemporary scholars whose works verify our conclusions.",
     "searchPlaceholder": "Search scholars by name or specialization...",
     "mostCited": "Most Cited Scholars",
     "citations": "citations",
@@ -346,15 +358,15 @@
   },
   "about": {
     "badge": "About Us",
-    "title": "Ummah Thoughts",
-    "subtitle": "Preserving Islamic Knowledge for Future Generations",
+    "title": "Uniting the Ummah in Sacred Light — Verified Knowledge, Calm and Right.",
+    "subtitle": "Built for truth, not conflict — preserving scholar-verified Islamic solutions for every generation.",
     "team": "Our Team",
     "contact": "Contact Us"
   },
   "tools": {
     "badge": "Islamic Utilities",
-    "title": "Tools & Calculators",
-    "subtitle": "Interactive utilities for worship, research, education, and dawah",
+    "title": "Daily Worship Made Clear & True — Simple Utilities Built for You.",
+    "subtitle": "Daily prayer timings, Hijri calendar, Quran search, and Zakat calculator in one place.",
     "searchPlaceholder": "Search tools...",
     "backToTools": "Back to Tools",
     "comingSoon": "Coming Soon",
@@ -386,8 +398,8 @@
   "methodology": {
     "badge": "Living Document",
     "lastUpdated": "Last Updated",
-    "title": "Our Methodology",
-    "subtitle": "A living document explaining how Ummah Thoughts approaches Islamic knowledge, handles disagreements, and maintains intellectual integrity.",
+    "title": "Weighed by Usul, Anchored in Light — Truth Separated from Blind Might.",
+    "subtitle": "How Ummah Thoughts verifies rulings across trusted scholars, separates valid Ikhtilaf from consensus, and upholds Adab.",
     "classification": {
       "title": "How Rulings Are Classified",
       "description": "Every ruling and position is classified based on the level of scholarly agreement, allowing readers to understand the strength and certainty of each view.",
@@ -406,8 +418,35 @@
     },
     "changelog": {
       "title": "Methodology Change Log",
+      "entry0": "Added the Active Primary Source Verification Queue for disputed Urdu/Arabic citations, prophetic Ismah clarifications, and 5:44 anti-takfeer guardrails.",
       "entry1": "Added explicit guidance on handling minority opinions in historical contexts.",
       "entry2": "Initial methodology document published."
+    },
+    "verificationQueue": {
+      "title": "Active Source Verification & Editorial Queue",
+      "description": "Under our academic honesty (Amanah) rule, forwarded secondary quotations and sensitive claims stay paused here until qualified scholars audit the original printed edition, page number, and surrounding context:",
+      "items": [
+        {
+          "status": "Pending Original Print Audit (/archive/12)",
+          "topic": "All 14 Contested Urdu Book Citations Archived for Audit (Tafhimat, Tafhimul Quran, Rasael-o-Masael, Tarjumanul Quran)",
+          "note": "All 14 submitted citations are preserved verbatim under caution in /archive/12; they will only be treated as settled verdicts once qualified scholars audit the original printed Urdu edition, page number, and full paragraph context."
+        },
+        {
+          "status": "Verified in Archive (/archive/12)",
+          "topic": "Prophetic Infallibility (Ismah) vs Legislative Wisdom in Surah al-Kahf (18:23–24)",
+          "note": "Clarifies why Allah's temporary withholding of 'InshaAllah' to teach the Ummah a legal rule leaves Prophetic Ismah completely untouched, unlike imputing moral flaws."
+        },
+        {
+          "status": "Enforced Red Line",
+          "topic": "Restraint on Surah al-Maidah (5:44) & Zero-Takfeer Policy",
+          "note": "Enforces Ibn Abbas’s (RA) Tafsir distinguishing creed-rejection (Juhud) from personal inability ('Kufr duna Kufr'); declares lay takfeer off-limits."
+        },
+        {
+          "status": "Verified Patronage Record (/archive/9)",
+          "topic": "Documented Heritage vs Unverified Literary Attributions",
+          "note": "Preserves verified civic facts (such as Nawab Sir Salimullah’s 600-acre endowment supporting Dhaka University, DMCH & BUET) while withholding unverified oral anecdotes."
+        }
+      ]
     },
     "redLines": {
       "title": "What We Refuse To Do",
@@ -712,7 +751,7 @@
   },
   "battles": {
     "badge": "Historical Battles",
-    "title": "Islamic Military History",
+    "title": "Courage, Mercy, and History's Light — Lessons Guarding Truth and Right.",
     "subtitle": "Study pivotal battles that shaped Islamic civilization — with context, lessons, and Quranic references.",
     "ethics": {
       "title": "Scholarly Warning",

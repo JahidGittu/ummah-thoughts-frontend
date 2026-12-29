@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="bgAq" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#051712"/>
+      <stop offset="50%" stop-color="#0a2b20"/>
+      <stop offset="100%" stop-color="#071e17"/>
+    </linearGradient>
+    <radialGradient id="centerStar" cx="50%" cy="50%" r="45%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.22"/>
+      <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#051712" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shamsaGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#92400e"/>
+    </linearGradient>
+    <pattern id="arabAq" width="72" height="72" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#6ee7b7" stroke-opacity="0.08" stroke-width="1">
+        <polygon points="22,0 50,0 72,22 72,50 50,72 22,72 0,50 0,22"/>
+        <circle cx="36" cy="36" r="14"/>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bgAq)"/>
+  <rect width="1280" height="720" fill="url(#arabAq)"/>
+  <rect width="1280" height="720" fill="url(#centerStar)"/>
+  <!-- Border Frame -->
+  <rect x="44" y="44" width="1192" height="632" rx="18" fill="none" stroke="url(#shamsaGold)" stroke-opacity="0.35" stroke-width="1.5"/>
+  <rect x="58" y="58" width="1164" height="604" rx="12" fill="none" stroke="#34d399" stroke-opacity="0.2" stroke-width="1"/>
+  <!-- 12-pointed Illuminated Shamsa Medallion -->
+  <g transform="translate(640, 360)">
+    <circle r="235" fill="none" stroke="url(#shamsaGold)" stroke-opacity="0.32" stroke-width="1.5" stroke-dasharray="6 6"/>
+    <circle r="195" fill="#08241a" fill-opacity="0.85" stroke="url(#shamsaGold)" stroke-width="2.5"/>
+    <rect x="-135" y="-135" width="270" height="270" fill="none" stroke="url(#shamsaGold)" stroke-width="2" transform="rotate(0)"/>
+    <rect x="-135" y="-135" width="270" height="270" fill="none" stroke="url(#shamsaGold)" stroke-width="2" transform="rotate(30)"/>
+    <rect x="-135" y="-135" width="270" height="270" fill="none" stroke="url(#shamsaGold)" stroke-width="2" transform="rotate(60)"/>
+    <circle r="110" fill="#051712" stroke="#34d399" stroke-opacity="0.55" stroke-width="2"/>
+    <rect x="-72" y="-72" width="144" height="144" fill="none" stroke="url(#shamsaGold)" stroke-opacity="0.85" stroke-width="1.8" transform="rotate(45)"/>
+    <rect x="-72" y="-72" width="144" height="144" fill="none" stroke="#34d399" stroke-opacity="0.55" stroke-width="1.5"/>
+    <circle r="36" fill="url(#shamsaGold)" fill-opacity="0.22" stroke="url(#shamsaGold)" stroke-width="2"/>
+    <circle r="10" fill="#fde68a"/>
+  </g>
+</svg>

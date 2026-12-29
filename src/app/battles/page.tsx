@@ -4,19 +4,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Swords, MapPin, Calendar, Users, BookOpen,
-  Filter, X, Clock, Trophy, Shield, Flag, Skull,
-  AlertTriangle, CheckCircle, Lightbulb
+  Swords, MapPin, Calendar, Clock, Filter, X
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import {
   Select,
   SelectContent,
@@ -35,6 +26,7 @@ import { MapErrorBoundary } from '@/components/battles/MapErrorBoundary';
 import TimelineView from '@/components/battles/TimelineView';
 import BattleQuiz from '@/components/battles/BattleQuiz';
 import { EthicsWarningBox } from '@/components/shared/EthicsWarningBox';
+import { SectionBackdrop } from '@/components/shared/SectionBackdrop';
 
 // ─── Battle Data ──────────────────────────────────────────────────────────────
 const battlesData = [
@@ -480,6 +472,29 @@ const battlesData = [
   },
 ];
 
+const BATTLE_SIGNIFICANCE_BN: Record<string, string> = {
+  badr: 'ইসলামের ইতিহাসে প্রথম নির্ণায়ক বিজয়; আল্লাহর সাহায্য ও কৌশলগত ঐক্যের প্রমাণ',
+  uhud: 'নেতৃত্বের আনুগত্য ও শৃঙ্খলা বজায় রাখার চিরন্তন শিক্ষা',
+  khandaq: 'সামরিক কৌশলে নতুনত্ব; কুরাইশদের বড় আক্রমণাত্মক শক্তির পরিসমাপ্তি',
+  khaybar: 'অর্থনৈতিক ভিত্তি সুদৃঢ় ও আরবে সংগঠিত শত্রুতার অবসান',
+  makkah: 'রক্তপাতহীন ঐতিহাসিক বিজয় ও সাধারণ ক্ষমার অনন্য দৃষ্টান্ত',
+  hunayn: 'অতিরিক্ত সংখ্যাগরিষ্ঠতায় অহংকার বর্জন ও অটল দৃঢ়তার শিক্ষা',
+  tabuk: 'রাসূলুল্লাহ ﷺ-এর শেষ অভিযান ও উত্তরাঞ্চলে ইসলামের নিরাপত্তা সুদৃঢ়করণ',
+  yarmouk: 'বাইজেন্টাইন আধিপত্যের অবসান ও শাম অঞ্চলে ইসলামের বিস্তার',
+  qadisiyyah: 'সাসানীয় পারস্যের পতন ও ইরাক-পারস্যে ইসলামের সূচনা',
+  jerusalem: 'তৃতীয় পবিত্র মসজিদ আল-আকসা বিজয় ও ধর্মীয় সহনশীলতার উজ্জ্বল দৃষ্টান্ত',
+  nahawand: '“বিজয়ের বিজয়”—পারস্য সাম্রাজ্যের পূর্ণ পতন',
+  siffin: 'মুসলিম উম্মাহর অভ্যন্তরীণ ফিতনা ও বিভেদ এড়ানোর গুরুতর শিক্ষা',
+  constantinople717: 'উসমানীয় যুগের পূর্ব পর্যন্ত আরবদের সর্ববৃহৎ কনস্টান্টিনোপল অভিযান',
+  tours: 'পশ্চিম ইউরোপে মুসলিম সামরিক অগ্রযাত্রার ঐতিহাসিক সীমারেখা',
+  talas: 'মধ্য এশিয়ায় ইসলামের বিস্তার ও কাগজ তৈরির প্রযুক্তি বিশ্বব্যাপী ছড়িয়ে পড়া',
+  hattin: 'সুলতান সালাহউদ্দিন আইয়ুবীর নেতৃত্বে বায়তুল মুকাদ্দাস মুক্তির পথ সুগম',
+  aynjalut: 'মঙ্গোল অপরাজেয় বাহিনীর প্রথম বড় পরাজয় ও ইসলামী সভ্যতা রক্ষা',
+  constantinople1453: 'রাসূলুল্লাহ ﷺ-এর হাদীসের ভবিষ্যদ্বাণী পূর্ণ ও নতুন যুগের সূচনা',
+  mohacs: 'মধ্য ইউরোপে উসমানীয় প্রভাব ও রাষ্ট্রীয় ভারসাম্যের শীর্ষকাল',
+  vienna1683: 'ইউরোপে উসমানীয় সম্প্রসারণের সমাপ্তি ও আত্মসমালোচনার সূচনা',
+};
+
 // ─── Metadata ─────────────────────────────────────────────────────────────────
 const periods = [
   { id: 'all',      nameEn: 'All Periods',          nameBn: 'সব যুগ'               },
@@ -498,7 +513,7 @@ const battleTypes = [
 
 // ─── Page Component ───────────────────────────────────────────────────────────
 const Battles = () => {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const isBn = i18n.language === 'bn';
 
   const [selectedPeriod, setSelectedPeriod] = useState('all');
@@ -557,32 +572,32 @@ const Battles = () => {
     <div className="min-h-screen bg-background">
 
       {/* ── Hero ──────────────────────────────────────────────────────────── */}
-      <section className="relative pt-32 pb-16 overflow-hidden">
-        <div className="absolute inset-0 bg-linear-to-br from-primary/5 via-background to-secondary/5" />
-        <div className="absolute inset-0 opacity-30">
-          <div className="absolute top-20 left-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl" />
-          <div className="absolute bottom-10 right-10 w-96 h-96 bg-secondary/10 rounded-full blur-3xl" />
-        </div>
+      <section className="page-hero relative overflow-hidden border-b border-border/50">
+        <SectionBackdrop
+          pattern="arch"
+          patternOpacityClass="opacity-30"
+          arabicWatermark="وَمَا النَّصْرُ إِلَّا مِنْ عِندِ اللَّهِ"
+        />
 
-        <div className="max-w-11/12 mx-auto px-4 relative z-10">
+        <div className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="text-center max-w-4xl mx-auto"
           >
-            <Badge className="mb-4 px-4 py-1.5 bg-primary/10 text-primary border-primary/20">
-              <Swords className="w-4 h-4 mr-2" />
-              {isBn ? 'ইসলামী ইতিহাস' : 'Islamic History'}
-            </Badge>
+            <span className="badge-islamic mb-4">
+              <Swords className="w-3.5 h-3.5" />
+              {isBn ? 'ইসলামী ইতিহাস · সীরাত ও শিক্ষা' : 'Islamic History · Seerah & Lessons'}
+            </span>
 
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground mb-4">
-              {isBn ? 'ইসলামী যুদ্ধসমূহ' : 'Islamic Battles'}
+            <h1 className="font-display text-3xl sm:text-5xl font-bold text-foreground mb-4 mt-0">
+              {t('battles.title')}
             </h1>
 
-            <p className="text-xl text-muted-foreground mb-6">
-              {isBn
-                ? 'রাশিদুন থেকে উসমানীয় - ইসলামী সভ্যতার সামরিক ইতিহাস অন্বেষণ করুন'
-                : 'Explore the military history of Islamic civilization from Rashidun to Ottoman'}
+            <div className="w-16 h-0.5 rounded-full bg-secondary mx-auto mb-5" />
+
+            <p className="text-lg sm:text-xl text-muted-foreground mb-6">
+              {t('battles.subtitle')}
             </p>
 
             {/* Ethics warning boxes */}
@@ -616,7 +631,7 @@ const Battles = () => {
 
       {/* ── Filters ───────────────────────────────────────────────────────── */}
       <section className="sticky top-20 z-40 bg-background/95 backdrop-blur-sm border-y py-4">
-        <div className="max-w-11/12 mx-auto px-4">
+        <div className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-4 justify-center">
             <div className="flex items-center gap-2">
               <Filter className="w-4 h-4 text-muted-foreground" />
@@ -670,7 +685,100 @@ const Battles = () => {
 
       {/* ── Main Content ──────────────────────────────────────────────────── */}
       <section className="py-12">
-        <div className="max-w-11/12 mx-auto px-4">
+        <div className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Inline Battle Detail Panel (Same-Page — No Modal Interruption) */}
+          <AnimatePresence mode="wait">
+            {selectedBattle && (
+              <motion.div
+                key={selectedBattle.id}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="mb-10 bg-card rounded-3xl border-2 border-primary/30 p-6 sm:p-8 shadow-xl"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 mb-2">
+                      <Badge className={getPeriodColor(selectedBattle.period)}>
+                        {periods.find(p => p.id === selectedBattle.period)?.[isBn ? 'nameBn' : 'nameEn']}
+                      </Badge>
+                      <Badge className={getOutcomeColor(selectedBattle.outcome)}>
+                        {outcomeLabel(selectedBattle.outcome)}
+                      </Badge>
+                      <Badge variant="outline">
+                        <Calendar className="w-3 h-3 mr-1" />
+                        {selectedBattle.year} CE / {selectedBattle.hijriYear}
+                      </Badge>
+                    </div>
+                    <h2 className="font-display text-2xl sm:text-3xl font-bold text-foreground m-0">
+                      {isBn ? selectedBattle.nameBn : selectedBattle.nameEn}
+                    </h2>
+                    <p className="text-lg font-arabic text-muted-foreground mt-1 mb-0">
+                      {selectedBattle.nameAr}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="gap-1.5"
+                      onClick={() => setQuizBattle(selectedBattle)}
+                    >
+                      <Swords className="w-4 h-4" />
+                      {isBn ? 'কুইজ' : 'Quiz'}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setSelectedBattle(null)}
+                      className="gap-1"
+                    >
+                      <X className="w-4 h-4" />
+                      {isBn ? 'বন্ধ করুন' : 'Close'}
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+                  <div className="p-3 rounded-xl bg-green-500/5 border border-green-500/20 text-center">
+                    <p className="text-lg font-bold text-green-600 mb-0">{selectedBattle.muslimForce.toLocaleString()}</p>
+                    <p className="text-xs text-muted-foreground mb-0">{isBn ? 'মুসলিম সৈন্য' : 'Muslim Forces'}</p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-red-500/5 border border-red-500/20 text-center">
+                    <p className="text-lg font-bold text-red-600 mb-0">{selectedBattle.enemyForce.toLocaleString()}</p>
+                    <p className="text-xs text-muted-foreground mb-0">{isBn ? 'প্রতিপক্ষ সৈন্য' : 'Enemy Forces'}</p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-muted/40 border border-border text-center col-span-2 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                    <MapPin className="w-4 h-4 text-primary" />
+                    <span>{selectedBattle.location.name}</span>
+                  </div>
+                </div>
+
+                <p className="text-muted-foreground text-sm sm:text-base leading-relaxed mb-4">
+                  {isBn ? selectedBattle.detailsBn : selectedBattle.detailsEn}
+                </p>
+
+                <div className="grid md:grid-cols-2 gap-4">
+                  {selectedBattle.quranicReference && (
+                    <div className="p-4 bg-primary/5 rounded-xl border border-primary/20">
+                      <p className="text-xs font-bold text-primary mb-1">{isBn ? 'কুরআনের রেফারেন্স' : 'Quranic Reference'}</p>
+                      <p className="text-sm text-foreground mb-0">{selectedBattle.quranicReference}</p>
+                    </div>
+                  )}
+                  <div className="p-4 bg-secondary/10 rounded-xl border border-secondary/20">
+                    <p className="text-xs font-bold text-secondary-foreground mb-1">{isBn ? 'ঐতিহাসিক শিক্ষা' : 'Significance'}</p>
+                    <p className="text-sm text-muted-foreground mb-0">
+                      {isBn
+                        ? BATTLE_SIGNIFICANCE_BN[selectedBattle.id] || selectedBattle.significance
+                        : selectedBattle.significance}
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           <AnimatePresence mode="wait">
             {viewMode === 'timeline' ? (
               <motion.div
@@ -711,192 +819,6 @@ const Battles = () => {
           </AnimatePresence>
         </div>
       </section>
-
-      {/* ── Battle Detail Modal ───────────────────────────────────────────── */}
-      <Dialog open={!!selectedBattle} onOpenChange={() => setSelectedBattle(null)}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-          {selectedBattle && (
-            <>
-              <DialogHeader>
-                <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <Badge className={getPeriodColor(selectedBattle.period)}>
-                    {periods.find(p => p.id === selectedBattle.period)?.[isBn ? 'nameBn' : 'nameEn']}
-                  </Badge>
-                  <Badge className={getOutcomeColor(selectedBattle.outcome)}>
-                    {outcomeLabel(selectedBattle.outcome)}
-                  </Badge>
-                  <Badge variant="outline">
-                    <Calendar className="w-3 h-3 mr-1" />
-                    {selectedBattle.year} CE / {selectedBattle.hijriYear}
-                  </Badge>
-                </div>
-                <DialogTitle className="text-2xl">
-                  {isBn ? selectedBattle.nameBn : selectedBattle.nameEn}
-                </DialogTitle>
-                <p className="text-lg font-arabic text-muted-foreground">{selectedBattle.nameAr}</p>
-              </DialogHeader>
-
-              <div className="space-y-6 mt-4">
-
-                {/* Forces */}
-                <div className="grid grid-cols-2 gap-4">
-                  <Card className="bg-green-500/5 border-green-500/20">
-                    <CardContent className="p-4 text-center">
-                      <Shield className="w-8 h-8 mx-auto mb-2 text-green-600" />
-                      <p className="text-2xl font-bold text-green-600">
-                        {selectedBattle.muslimForce.toLocaleString()}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {isBn ? 'মুসলিম সৈন্য' : 'Muslim Forces'}
-                      </p>
-                    </CardContent>
-                  </Card>
-                  <Card className="bg-red-500/5 border-red-500/20">
-                    <CardContent className="p-4 text-center">
-                      <Flag className="w-8 h-8 mx-auto mb-2 text-red-600" />
-                      <p className="text-2xl font-bold text-red-600">
-                        {selectedBattle.enemyForce.toLocaleString()}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {isBn ? 'প্রতিপক্ষ সৈন্য' : 'Enemy Forces'}
-                      </p>
-                    </CardContent>
-                  </Card>
-                </div>
-
-                {/* Casualties */}
-                {selectedBattle.casualties && (
-                  <div className="grid grid-cols-2 gap-4">
-                    <Card className="bg-green-500/5 border-green-500/20">
-                      <CardContent className="p-4 text-center">
-                        <Skull className="w-6 h-6 mx-auto mb-2 text-green-600" />
-                        <p className="text-xl font-bold text-green-600">
-                          {selectedBattle.casualties.muslimMartyrs.toLocaleString()}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {isBn ? 'মুসলিম শহীদ' : 'Muslim Martyrs'}
-                        </p>
-                      </CardContent>
-                    </Card>
-                    <Card className="bg-red-500/5 border-red-500/20">
-                      <CardContent className="p-4 text-center">
-                        <Skull className="w-6 h-6 mx-auto mb-2 text-red-600" />
-                        <p className="text-xl font-bold text-red-600">
-                          {selectedBattle.casualties.enemyDeaths.toLocaleString()}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {isBn ? 'প্রতিপক্ষ নিহত' : 'Enemy Deaths'}
-                        </p>
-                      </CardContent>
-                    </Card>
-                  </div>
-                )}
-
-                {/* Location */}
-                <div className="flex items-center gap-2 text-muted-foreground">
-                  <MapPin className="w-5 h-5 text-primary" />
-                  <span>{selectedBattle.location.name}</span>
-                </div>
-
-                {/* Full Story */}
-                <div>
-                  <h3 className="font-semibold text-lg mb-2 flex items-center gap-2">
-                    <BookOpen className="w-5 h-5 text-primary" />
-                    {isBn ? 'সম্পূর্ণ গল্প' : 'Full Story'}
-                  </h3>
-                  <p className="text-muted-foreground leading-relaxed">
-                    {isBn ? selectedBattle.detailsBn : selectedBattle.detailsEn}
-                  </p>
-                </div>
-
-                {/* Key Figures */}
-                <div>
-                  <h3 className="font-semibold text-lg mb-2 flex items-center gap-2">
-                    <Users className="w-5 h-5 text-primary" />
-                    {isBn ? 'প্রধান ব্যক্তিত্ব' : 'Key Figures'}
-                  </h3>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedBattle.keyFigures.map(figure => (
-                      <Badge key={figure} variant="secondary" className="text-sm">
-                        {figure}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Quranic Reference */}
-                {selectedBattle.quranicReference && (
-                  <div className="p-4 bg-primary/5 rounded-lg border border-primary/20">
-                    <h3 className="font-semibold mb-2 flex items-center gap-2">
-                      <BookOpen className="w-5 h-5 text-primary" />
-                      {isBn ? 'কুরআনের রেফারেন্স' : 'Quranic Reference'}
-                    </h3>
-                    <p className="text-primary font-medium">{selectedBattle.quranicReference}</p>
-                  </div>
-                )}
-
-                {/* Significance */}
-                <div className="p-4 bg-secondary/10 rounded-lg border border-secondary/20">
-                  <h3 className="font-semibold mb-2 flex items-center gap-2">
-                    <Trophy className="w-5 h-5 text-secondary-foreground" />
-                    {isBn ? 'ঐতিহাসিক গুরুত্ব' : 'Historical Significance'}
-                  </h3>
-                  <p className="text-muted-foreground">{selectedBattle.significance}</p>
-                </div>
-
-                {/* Lessons */}
-                <div className="p-4 bg-primary/5 rounded-lg border border-primary/20">
-                  <h3 className="font-semibold mb-3 flex items-center gap-2">
-                    <Lightbulb className="w-5 h-5 text-primary" />
-                    {isBn ? 'এই যুদ্ধ থেকে শিক্ষা' : 'Lessons from this Battle'}
-                  </h3>
-                  <ul className="space-y-2 text-sm text-muted-foreground">
-                    {[
-                      isBn ? 'কৌশলগত পরিকল্পনা ও ধৈর্যের গুরুত্ব' : 'Importance of strategic planning and patience',
-                      isBn ? 'নেতৃত্বের প্রতি ঐক্য ও আনুগত্য'       : 'Unity and obedience to leadership',
-                      isBn ? 'আল্লাহর উপর তাওয়াক্কুল সহ বাস্তব পদক্ষেপ' : 'Trust in Allah while taking practical measures',
-                      isBn ? 'সংঘাতের সময়েও দয়া ও ন্যায়বিচার'   : 'Mercy and justice even in times of conflict',
-                    ].map((lesson, i) => (
-                      <li key={i} className="flex items-start gap-2">
-                        <CheckCircle className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
-                        <span>{lesson}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Modern Context Warning */}
-                <div className="p-4 bg-destructive/5 rounded-lg border border-destructive/20">
-                  <h3 className="font-semibold mb-2 flex items-center gap-2 text-destructive">
-                    <AlertTriangle className="w-5 h-5" />
-                    {isBn ? 'গুরুত্বপূর্ণ সতর্কতা' : 'Important Warning'}
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    {isBn
-                      ? 'এই ঐতিহাসিক ঘটনাগুলো আধুনিক সহিংসতা বা চরমপন্থার ন্যায্যতা নয়। প্রেক্ষাপট ও পরিস্থিতি তাদের সময়ের জন্য অনন্য ছিল। জিহাদের কঠোর শর্ত ও আলেমদের তত্ত্বাবধান রয়েছে।'
-                      : 'These historical events are not justification for modern violence or extremism. Context and circumstances were unique to their time. Jihad has strict conditions and requires scholarly oversight.'}
-                  </p>
-                </div>
-
-                {/* Quiz button */}
-                <div className="flex justify-center pt-4 border-t">
-                  <Button
-                    variant="secondary"
-                    className="gap-2"
-                    onClick={() => {
-                      setSelectedBattle(null);
-                      setQuizBattle(selectedBattle);
-                    }}
-                  >
-                    <Swords className="w-4 h-4" />
-                    {isBn ? 'এই যুদ্ধের কুইজ নিন' : 'Take Quiz on This Battle'}
-                  </Button>
-                </div>
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
 
       {/* ── Quiz Modal ────────────────────────────────────────────────────── */}
       <BattleQuiz

@@ -4,16 +4,23 @@
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { 
-  BookOpen, Scale, Shield, AlertTriangle, CheckCircle, XCircle, 
-  Clock, FileText, Users, Eye 
+import {
+  BookOpen, Scale, Shield, AlertTriangle, CheckCircle, XCircle,
+  Clock, FileText, Users, Eye
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { SectionBackdrop } from '@/components/shared/SectionBackdrop';
+
+interface VerificationQueueItem {
+  status: string;
+  topic: string;
+  note: string;
+}
 
 export default function MethodologyPage() {
   const { t } = useTranslation();
-  const lastUpdated = "2024-01-15";
+  const lastUpdated = "2026-12-03";
 
   const classificationMethods = [
     { levelKey: 'methodology.classification.ijma', icon: CheckCircle, color: "text-primary" },
@@ -29,7 +36,6 @@ export default function MethodologyPage() {
     { step: 4, key: 'methodology.disagreement.step4' },
   ];
 
-  // Safely handle translation returns
   const redLines = (() => {
     try {
       const items = t('methodology.redLines.items', { returnObjects: true });
@@ -48,38 +54,48 @@ export default function MethodologyPage() {
     }
   })();
 
+  const verificationQueueItems = (() => {
+    try {
+      const items = t('methodology.verificationQueue.items', { returnObjects: true });
+      return Array.isArray(items) ? (items as VerificationQueueItem[]) : [];
+    } catch {
+      return [];
+    }
+  })();
+
   return (
     <TooltipProvider>
       <div className="min-h-screen bg-background">
-        <main className="relative overflow-hidden max-w-11/12 mx-auto px-4 py-16 pt-28">
-        {/* Page Hero Calligraphy Watermark */}
-        <div className="absolute top-6 sm:top-10 left-0 right-0 text-center w-full px-4 opacity-[0.045] dark:opacity-[0.06] pointer-events-none select-none z-0 overflow-hidden">
-          <span className="font-arabic font-bold text-foreground leading-tight block max-w-4xl mx-auto text-2xl sm:text-4xl md:text-5xl lg:text-6xl tracking-wide">
-            أَفَلَا يَتَدَبَّرُونَ الْقُرْآنَ
-          </span>
-        </div>
-        {/* Background Islamic Pattern */}
-        <div className="absolute inset-0 islamic-pattern opacity-55 pointer-events-none" />
-        <div className="absolute top-10 right-10 w-64 h-64 islamic-pattern-stars opacity-55 pointer-events-none rounded-full blur-[1px]" />
-          {/* Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="text-center mb-12"
-          >
-            <Badge variant="outline" className="mb-4 px-3 py-1.5">
-              <Clock className="h-3.5 w-3.5 mr-1.5" />
-              {t('methodology.lastUpdated')}: {lastUpdated}
-            </Badge>
-            <h1 className="font-display text-4xl sm:text-5xl font-bold text-foreground mb-4">
-              {t('methodology.title')}
-            </h1>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              {t('methodology.subtitle')}
-            </p>
-          </motion.div>
+        {/* Hero Header */}
+        <section className="page-hero relative overflow-hidden border-b border-border/50">
+          <SectionBackdrop
+            pattern="default"
+            patternOpacityClass="opacity-35"
+            arabicWatermark="أَفَلَا يَتَدَبَّرُونَ الْقُرْآنَ"
+          />
+          <div className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              className="text-center max-w-3xl mx-auto"
+            >
+              <Badge variant="outline" className="mb-4 px-3 py-1.5">
+                <Clock className="h-3.5 w-3.5 mr-1.5" />
+                {t('methodology.lastUpdated')}: {lastUpdated}
+              </Badge>
+              <h1 className="font-display text-4xl sm:text-5xl font-bold text-foreground mb-4 mt-0">
+                {t('methodology.title')}
+              </h1>
+              <div className="w-16 h-0.5 rounded-full bg-secondary mx-auto mb-5" />
+              <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed mb-0">
+                {t('methodology.subtitle')}
+              </p>
+            </motion.div>
+          </div>
+        </section>
 
+        <main className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8 py-14">
           <div className="grid lg:grid-cols-3 gap-8">
             {/* Main Content */}
             <div className="lg:col-span-2 space-y-8">
@@ -112,7 +128,7 @@ export default function MethodologyPage() {
                           <Icon className={`h-5 w-5 mt-0.5 shrink-0 ${color}`} />
                           <div>
                             <h4 className="font-semibold text-foreground">{t(`${levelKey}.level`)}</h4>
-                            <p className="text-sm text-muted-foreground">{t(`${levelKey}.description`)}</p>
+                            <p className="text-sm text-muted-foreground mb-0">{t(`${levelKey}.description`)}</p>
                           </div>
                         </motion.div>
                       ))}
@@ -150,7 +166,7 @@ export default function MethodologyPage() {
                           </div>
                           <div>
                             <h4 className="font-semibold text-foreground">{t(`${key}.title`)}</h4>
-                            <p className="text-sm text-muted-foreground">{t(`${key}.description`)}</p>
+                            <p className="text-sm text-muted-foreground mb-0">{t(`${key}.description`)}</p>
                           </div>
                         </motion.div>
                       ))}
@@ -158,6 +174,52 @@ export default function MethodologyPage() {
                   </CardContent>
                 </Card>
               </motion.div>
+
+              {/* Active Primary Source Verification Queue */}
+              {verificationQueueItems.length > 0 && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.45 }}
+                >
+                  <Card className="overflow-hidden border-secondary/30">
+                    <CardHeader className="bg-gradient-to-r from-secondary/10 to-transparent">
+                      <CardTitle className="flex items-center gap-2 text-xl">
+                        <Shield className="h-5 w-5 text-secondary" />
+                        {t('methodology.verificationQueue.title')}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="pt-6 space-y-4">
+                      <p className="text-sm text-muted-foreground mb-0">
+                        {t('methodology.verificationQueue.description')}
+                      </p>
+                      <div className="space-y-3">
+                        {verificationQueueItems.map((item, idx) => (
+                          <div
+                            key={idx}
+                            className="rounded-xl border border-border/80 bg-muted/25 p-4 space-y-1.5"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="font-semibold text-sm text-foreground">
+                                {item.topic}
+                              </span>
+                              <Badge
+                                variant="outline"
+                                className="text-[11px] bg-secondary/10 text-secondary border-secondary/30"
+                              >
+                                {item.status}
+                              </Badge>
+                            </div>
+                            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed mb-0">
+                              {item.note}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              )}
 
               {/* Change Log */}
               <motion.div
@@ -174,13 +236,17 @@ export default function MethodologyPage() {
                   </CardHeader>
                   <CardContent className="pt-6">
                     <div className="space-y-4">
+                      <div className="border-l-2 border-primary pl-4">
+                        <Badge variant="outline" className="mb-2 bg-primary/10 text-primary border-primary/30">2026-12-03</Badge>
+                        <p className="text-sm text-foreground/90 mb-0">{t('methodology.changelog.entry0')}</p>
+                      </div>
                       <div className="border-l-2 border-primary/30 pl-4 hover:border-primary transition-colors">
-                        <Badge variant="outline" className="mb-2 bg-primary/5">2024-01-15</Badge>
-                        <p className="text-sm text-muted-foreground">{t('methodology.changelog.entry1')}</p>
+                        <Badge variant="outline" className="mb-2 bg-primary/5">2026-11-28</Badge>
+                        <p className="text-sm text-muted-foreground mb-0">{t('methodology.changelog.entry1')}</p>
                       </div>
                       <div className="border-l-2 border-muted pl-4 hover:border-muted-foreground/30 transition-colors">
-                        <Badge variant="outline" className="mb-2">2024-01-01</Badge>
-                        <p className="text-sm text-muted-foreground">{t('methodology.changelog.entry2')}</p>
+                        <Badge variant="outline" className="mb-2">2026-01-15</Badge>
+                        <p className="text-sm text-muted-foreground mb-0">{t('methodology.changelog.entry2')}</p>
                       </div>
                     </div>
                   </CardContent>
@@ -204,11 +270,11 @@ export default function MethodologyPage() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="pt-6">
-                    <ul className="space-y-3">
+                    <ul className="space-y-3 list-none ml-0 mb-0">
                       {redLines.length > 0 ? (
                         redLines.map((line, idx) => (
-                          <motion.li 
-                            key={idx} 
+                          <motion.li
+                            key={idx}
                             initial={{ opacity: 0, x: -10 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: 0.3 + idx * 0.1 }}
@@ -241,11 +307,11 @@ export default function MethodologyPage() {
                   </CardHeader>
                   <CardContent className="pt-6">
                     <p className="text-sm text-muted-foreground mb-4">{t('methodology.neutral.description')}</p>
-                    <ul className="space-y-3">
+                    <ul className="space-y-3 list-none ml-0 mb-0">
                       {neutralItems.length > 0 ? (
                         neutralItems.map((position, idx) => (
-                          <motion.li 
-                            key={idx} 
+                          <motion.li
+                            key={idx}
                             initial={{ opacity: 0, x: -10 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: 0.4 + idx * 0.1 }}
@@ -275,7 +341,7 @@ export default function MethodologyPage() {
                     <h3 className="font-semibold text-foreground mb-3 text-lg">
                       {t('methodology.accountability.title')}
                     </h3>
-                    <p className="text-sm text-muted-foreground max-w-xs mx-auto">
+                    <p className="text-sm text-muted-foreground max-w-xs mx-auto mb-0">
                       {t('methodology.accountability.description')}
                     </p>
                   </CardContent>

@@ -1,81 +1,50 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import LanguageDetector from 'i18next-browser-languagedetector';
 
 import en from './locales/en.json';
 import bn from './locales/bn.json';
 
-// Custom language detector that considers geolocation (client‑side only)
-const geoLanguageDetector = {
-  name: 'geoDetector',
-  lookup: () => {
-    // Guard against server‑side execution
-    if (typeof window === 'undefined') return 'en';
-
-    // Check if we have a stored preference first
-    const stored = localStorage.getItem('i18nextLng');
-    if (stored) return stored;
-
-    // Check navigator language
-    const browserLang = navigator.language || (navigator as any).userLanguage;
-    if (browserLang?.startsWith('bn')) {
-      return 'bn';
-    }
-
-    // Check timezone as a proxy for location
-    try {
-      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      if (timezone === 'Asia/Dhaka') {
-        return 'bn';
-      }
-      // For Kolkata timezone, additional checks could be added,
-      // but we'll keep it simple for now.
-    } catch (e) {
-      // Ignore timezone detection errors
-    }
-
-    // Default to English
-    return 'en';
+/**
+ * Always initialize on 'en' so Server SSR and initial Client hydration render
+ * identically (zero React hydration mismatches). Providers then switches cleanly
+ * in useEffect after hydration via detectPreferredLanguage().
+ */
+i18n.use(initReactI18next).init({
+  resources: {
+    en: { translation: en },
+    bn: { translation: bn },
   },
-  cacheUserLanguage: (lng: string) => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('i18nextLng', lng);
-    }
+  lng: 'en',
+  fallbackLng: 'en',
+  supportedLngs: ['en', 'bn'],
+  interpolation: {
+    escapeValue: false,
   },
-};
+});
 
-i18n
-  .use(LanguageDetector)
-  .use(initReactI18next)
-  .init({
-    resources: {
-      en: { translation: en },
-      bn: { translation: bn },
-    },
-    fallbackLng: 'en',
-    supportedLngs: ['en', 'bn'],
-    detection: {
-      order: ['localStorage', 'navigator', 'htmlTag'],
-      caches: ['localStorage'],
-      lookupLocalStorage: 'i18nextLng',
-    },
-    interpolation: {
-      escapeValue: false,
-    },
-  });
+export function detectPreferredLanguage(): 'en' | 'bn' {
+  if (typeof window === 'undefined') return 'en';
 
-// Apply custom geo detection on init only if we're on the client
-// and no stored preference exists yet.
-if (typeof window !== 'undefined' && !localStorage.getItem('i18nextLng')) {
-  const detectedLang = geoLanguageDetector.lookup();
-  if (detectedLang && detectedLang !== i18n.language) {
-    i18n.changeLanguage(detectedLang);
+  const stored = localStorage.getItem('i18nextLng');
+  if (stored === 'bn' || stored === 'en') return stored;
+
+  const browserLang = navigator.language || (navigator as any).userLanguage;
+  if (typeof browserLang === 'string' && browserLang.startsWith('bn')) {
+    return 'bn';
   }
+
+  try {
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (timezone === 'Asia/Dhaka') return 'bn';
+  } catch {
+    // Ignore timezone lookup errors
+  }
+
+  return 'en';
 }
 
 export default i18n;
 
-// Helper to change language and persist (client‑side only)
 export const changeLanguage = (lng: string) => {
   i18n.changeLanguage(lng);
   if (typeof window !== 'undefined') {
@@ -84,8 +53,6 @@ export const changeLanguage = (lng: string) => {
   }
 };
 
-// Get current language
 export const getCurrentLanguage = () => i18n.language;
 
-// Check if current language is RTL (for future Arabic support)
 export const isRTL = () => ['ar', 'fa', 'ur'].includes(i18n.language);

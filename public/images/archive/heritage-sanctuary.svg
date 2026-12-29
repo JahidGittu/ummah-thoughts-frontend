@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="bgHer" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#071a15"/>
+      <stop offset="60%" stop-color="#0d2e23"/>
+      <stop offset="100%" stop-color="#19281a"/>
+    </linearGradient>
+    <radialGradient id="lanternHer" cx="50%" cy="48%" r="42%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.34"/>
+      <stop offset="65%" stop-color="#10b981" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#071a15" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="archHer" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M30 0 C15 0 0 15 0 35 L0 60 L60 60 L60 35 C60 15 45 0 30 0 Z" fill="none" stroke="#34d399" stroke-opacity="0.09" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bgHer)"/>
+  <rect width="1280" height="720" fill="url(#archHer)"/>
+  <rect width="1280" height="720" fill="url(#lanternHer)"/>
+  <!-- Triple Mughal / Bengal Sultanate Domes Silhouette -->
+  <path d="M220 560 L220 410 Q320 310 420 410 L420 560 Z" fill="#05130f" stroke="#34d399" stroke-opacity="0.3" stroke-width="1.5"/>
+  <path d="M440 560 L440 350 Q640 165 840 350 L840 560 Z" fill="#05130f" stroke="#fbbf24" stroke-opacity="0.5" stroke-width="2"/>
+  <path d="M860 560 L860 410 Q960 310 1060 410 L1060 560 Z" fill="#05130f" stroke="#34d399" stroke-opacity="0.3" stroke-width="1.5"/>
+  <!-- Finials -->
+  <line x1="640" y1="215" x2="640" y2="150" stroke="#fde68a" stroke-width="2.5"/>
+  <circle cx="640" cy="146" r="6" fill="#fde68a"/>
+  <!-- Hanging Lantern in Central Arch -->
+  <line x1="640" y1="260" x2="640" y2="380" stroke="#fbbf24" stroke-opacity="0.7" stroke-width="1.5"/>
+  <polygon points="622,380 658,380 668,425 640,455 612,425" fill="#fbbf24" fill-opacity="0.82" stroke="#fef3c7" stroke-width="1.5"/>
+  <!-- Reflection Pool Horizon -->
+  <rect x="0" y="560" width="1280" height="160" fill="#04110d" fill-opacity="0.88"/>
+  <line x1="160" y1="560" x2="1120" y2="560" stroke="#fbbf24" stroke-opacity="0.4" stroke-width="1.5"/>
+  <ellipse cx="640" cy="615" rx="220" ry="8" fill="#fbbf24" fill-opacity="0.18"/>
+</svg>

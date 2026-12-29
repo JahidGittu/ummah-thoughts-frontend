@@ -1,119 +1,105 @@
-"use client"
+'use client';
 
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { Crown, BookOpen, Landmark, Scale } from 'lucide-react';
-
+import { BookOpen, Users, Scale, ShieldCheck } from 'lucide-react';
+import { SectionBackdrop } from '@/components/shared/SectionBackdrop';
 
 const item = {
-  hidden: { opacity: 0, y: 30 },
+  hidden: { opacity: 0, y: 20 },
   show: { opacity: 1, y: 0 },
 };
 
 export const FoundationsGrid = () => {
-  const { t } = useTranslation();
+  const { i18n } = useTranslation();
+  const isBn = i18n.language === 'bn';
 
   const foundations = [
     {
-      icon: Crown,
-      titleKey: 'foundations.tawheed.title',
-      descriptionKey: 'foundations.tawheed.description',
-      gradient: 'from-primary/20 to-primary/5',
+      icon: BookOpen,
+      titleBn: 'কুরআন ও সহীহ সুন্নাহর অগ্রাধিকার',
+      titleEn: 'Primacy of Quran & Sahih Sunnah',
+      descBn: 'প্রতিটি মাসআলার ভিত্তি কুরআন ও সহীহ হাদীস। জাল বা ভিত্তিহীন বর্ণনা এবং মনগড়া ব্যাখ্যা থেকে দ্বীনকে মুক্ত রাখা।',
+      descEn: 'Every ruling rests on the Quran and authentic Sunnah, separating verified evidence from fabricated or weak claims.',
       iconBg: 'bg-primary/10',
       iconColor: 'text-primary',
     },
     {
-      icon: BookOpen,
-      titleKey: 'foundations.prophetic.title',
-      descriptionKey: 'foundations.prophetic.description',
-      gradient: 'from-secondary/20 to-secondary/5',
+      icon: Users,
+      titleBn: 'ইজমা ও মূলধারার ঐকমত্য',
+      titleEn: 'Ijma & Mainstream Consensus',
+      descBn: 'যেসব বিষয়ে পূর্বসূরি ও বর্তমান মূলধারার আলেমগণ একমত, সেগুলোকে চূড়ান্ত সমাধান হিসেবে স্পষ্টভাবে চিহ্নিত করা।',
+      descEn: 'Issues agreed upon by classical and contemporary mainstream scholars are clearly marked as settled consensus.',
       iconBg: 'bg-secondary/10',
       iconColor: 'text-secondary',
     },
     {
-      icon: Landmark,
-      titleKey: 'foundations.khilafah.title',
-      descriptionKey: 'foundations.khilafah.description',
-      gradient: 'from-primary/20 to-primary/5',
+      icon: Scale,
+      titleBn: 'বৈধ ফিকহী ইখতিলাফে সম্মান',
+      titleEn: 'Respecting Valid Fiqh Differences',
+      descBn: 'দলীলভিত্তিক যেসব মতভেদ সাহাবা ও চার ইমামের যুগ থেকেই স্বীকৃত, তা নিয়ে তর্ক-ঝগড়া না করে পরস্পরকে সম্মান করা।',
+      descEn: 'Evidence-based differences recognized since the early generations are respected without hostility or division.',
       iconBg: 'bg-primary/10',
       iconColor: 'text-primary',
     },
     {
-      icon: Scale,
-      titleKey: 'foundations.shariah.title',
-      descriptionKey: 'foundations.shariah.description',
-      gradient: 'from-secondary/20 to-secondary/5',
+      icon: ShieldCheck,
+      titleBn: 'তাকফীর ও দলাদলি পরিহার',
+      titleEn: 'Zero Takfeer & Sectarianism',
+      descBn: 'ভিন্ন মতের কারণে কাউকে কাফির, ফাসিক বা গোমরাহ আখ্যা না দিয়ে প্রজ্ঞা, আদব ও ভ্রাতৃত্ববোধ বজায় রাখা।',
+      descEn: 'We strictly reject personal attacks, labeling, and takfeer over valid scholarly differences.',
       iconBg: 'bg-secondary/10',
       iconColor: 'text-secondary',
     },
   ];
 
   return (
-    <section className="py-24 relative">
-      
-
-      {/* Section Calligraphy Watermark */}
-      <div className="absolute top-6 sm:top-8 left-0 right-0 text-center w-full px-4 opacity-[0.045] dark:opacity-[0.06] pointer-events-none select-none z-0 overflow-hidden">
-        <span className="font-arabic font-bold text-foreground leading-tight block max-w-4xl mx-auto text-2xl sm:text-4xl md:text-5xl lg:text-6xl tracking-wide">
-          إِنِ الْحُكْمُ إِلَّا لِلَّهِ
-        </span>
-      </div>
-
-      {/* Grand Arabic Watermark — Middle Centered */}
-      <div className="absolute top-1/2 -translate-y-1/2 left-0 right-0 text-center w-full px-4 opacity-[0.035] dark:opacity-[0.048] pointer-events-none select-none z-0 overflow-hidden">
-        <span className="font-arabic font-bold text-foreground leading-none block max-w-6xl mx-auto text-6xl sm:text-8xl md:text-9xl lg:text-[10rem] tracking-wider whitespace-nowrap">
-          إِنِ الْحُكْمُ إِلَّا لِلَّهِ
-        </span>
-      </div>
+    <section className="py-20 relative overflow-hidden">
+      <SectionBackdrop arabicWatermark="إِنِ الْحُكْمُ إِلَّا لِلَّهِ" />
 
       <div className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-16"
+          className="text-center mb-14"
         >
-          <span className="badge-islamic mb-4 hover:border-primary/50 transition-all">
-            {t('foundations.badge')}
+          <span className="badge-islamic mb-4">
+            {isBn ? 'আমাদের মূলনীতি' : 'Core Resolution Pillars'}
           </span>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-4">
-            {t('foundations.title')}
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-4 mt-0">
+            {isBn ? 'বিবাদ নিরসনের ৪ ভিত্তি' : '4 Pillars of Resolving Disputes'}
           </h2>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            {t('foundations.subtitle')}
+          <p className="text-muted-foreground text-base sm:text-lg max-w-2xl mx-auto">
+            {isBn
+              ? 'সাধারণ মুসলিমদের মধ্যে মতবিরোধ দূর করে ঐক্য গড়ার শরীয়াহসম্মত মানদণ্ড'
+              : 'The scholarly framework we use to turn confusion into clarity and unity'}
           </p>
         </motion.div>
 
-        {/* Foundations Grid */}
         <motion.div
           initial="hidden"
           whileInView="show"
           viewport={{ once: true }}
-          className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto"
+          className="grid grid-cols-1 md:grid-cols-2 gap-6"
         >
-          {foundations.map((foundation, index) => (
+          {foundations.map((f) => (
             <motion.div
-              key={foundation.titleKey}
+              key={f.titleEn}
               variants={item}
-              className={`group relative rounded-3xl p-8 bg-card relative z-10 backdrop-blur-xl border border-border/80 hover:border-primary/50 transition-all duration-300 hover:shadow-2xl hover:shadow-primary/20 hover:-translate-y-1.5 cursor-pointer shadow-lg`}
+              className="group relative rounded-3xl p-8 bg-card border border-border/80 hover:border-primary/50 transition-all duration-300 hover:shadow-xl shadow-md"
             >
-              {/* Islamic Pattern Overlay */}
-              
-              
-              <div className="relative z-10">
-                <div className={`w-16 h-16 rounded-xl ${foundation.iconBg} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform`}>
-                  <foundation.icon className={`w-8 h-8 ${foundation.iconColor}`} />
-                </div>
-                
-                <h3 className="font-display text-xl font-bold text-foreground mb-3 group-hover:text-primary transition-colors">
-                  {t(foundation.titleKey)}
-                </h3>
-                
-                <p className="text-muted-foreground leading-relaxed">
-                  {t(foundation.descriptionKey)}
-                </p>
+              <div className={`w-14 h-14 rounded-xl ${f.iconBg} flex items-center justify-center mb-5 group-hover:scale-105 transition-transform`}>
+                <f.icon className={`w-7 h-7 ${f.iconColor}`} />
               </div>
+
+              <h3 className="font-display text-xl font-bold text-foreground mb-2.5 mt-0 group-hover:text-primary transition-colors">
+                {isBn ? f.titleBn : f.titleEn}
+              </h3>
+
+              <p className="text-muted-foreground leading-relaxed text-sm mb-0">
+                {isBn ? f.descBn : f.descEn}
+              </p>
             </motion.div>
           ))}
         </motion.div>

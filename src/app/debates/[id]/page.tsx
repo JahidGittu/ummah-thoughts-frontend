@@ -534,7 +534,7 @@ export default function DebateDetailPage() {
   return (
     <div className="min-h-screen bg-background">
       <div className="sticky top-0 z-10 bg-background/95 backdrop-blur border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-4">
+        <div className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center gap-4">
           <Button variant="ghost" size="sm" onClick={() => router.push("/debates")}>
             <ArrowLeft className="h-4 w-4 mr-1" />
             Back
@@ -549,7 +549,7 @@ export default function DebateDetailPage() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-6">
+      <div className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {videoId && (
           <div className="rounded-xl overflow-hidden border border-border bg-muted mb-6">
             <iframe

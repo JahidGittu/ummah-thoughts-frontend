@@ -1,156 +1,257 @@
-"use client"
+'use client';
 
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { FileText, Download, BookOpen, Presentation, FileSpreadsheet, ArrowRight } from 'lucide-react';
+import { FileText, Share2, Eye, BookOpen, Scale, Landmark, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { SectionBackdrop } from '@/components/shared/SectionBackdrop';
+import { BriefModalViewer } from '@/components/shared/BriefModalViewer';
+import { shareBriefItem, type BriefDetailItem } from '@/lib/shareBrief';
 
-
-const item = {
-  hidden: { opacity: 0, y: 20 },
+const itemVariant = {
+  hidden: { opacity: 0, y: 16 },
   show: { opacity: 1, y: 0 },
 };
 
+interface ResourceCard extends BriefDetailItem {
+  icon: typeof BookOpen;
+  metaEn: string;
+  metaBn: string;
+}
+
 export const DownloadableResources = () => {
   const { t, i18n } = useTranslation();
-  const isBengali = i18n.language === 'bn';
+  const isBn = i18n.language === 'bn';
+  const [modalItem, setModalItem] = useState<BriefDetailItem | null>(null);
 
-  const resources = [
+  const resources: ResourceCard[] = [
     {
-      icon: FileText,
-      type: 'PDF',
-      titleEn: "Guide to Islamic Political Thought",
-      titleBn: "ইসলামী রাজনৈতিক চিন্তার নির্দেশিকা",
-      descriptionEn: "Comprehensive introduction to core concepts",
-      descriptionBn: "মৌলিক ধারণাগুলোর বিস্তৃত পরিচিতি",
-      size: "2.4 MB",
-      downloads: 1250,
-    },
-    {
-      icon: Presentation,
-      type: 'Slides',
-      titleEn: "Khilafah: Past, Present & Future",
-      titleBn: "খিলাফাহ: অতীত, বর্তমান ও ভবিষ্যৎ",
-      descriptionEn: "Lecture slides with historical timeline",
-      descriptionBn: "ঐতিহাসিক সময়রেখাসহ বক্তৃতার স্লাইড",
-      size: "5.1 MB",
-      downloads: 890,
-    },
-    {
+      id: 'prayer-ikhtilaf-summary',
       icon: BookOpen,
-      type: 'Paper',
-      titleEn: "Gradual Implementation: A Scholarly Study",
-      titleBn: "ক্রমান্বয়ে বাস্তবায়ন: একটি আলেমসুলভ গবেষণা",
-      descriptionEn: "Research paper with 50+ references",
-      descriptionBn: "৫০+ রেফারেন্সসহ গবেষণা পত্র",
-      size: "1.8 MB",
-      downloads: 2100,
+      type: 'Summary',
+      titleEn: 'Prayer Ikhtilaf: Verified Summary',
+      titleBn: 'নামাজের ইখতিলাফ: যাচাইকৃত সারমর্ম',
+      descEn: 'Clear verdict on Tarawih, Raf-ul-Yadain, and Ameen without conflict.',
+      descBn: 'তারাবীহ, রাফউল ইয়াদাইন ও আমীন নিয়ে বিবাদ নিরসনের সংক্ষিপ্ত দলীল।',
+      verdictEn: 'Valid Ikhtilaf · Unity First',
+      verdictBn: 'গ্রহণযোগ্য ইখতিলাফ · বিবাদ নিষিদ্ধ',
+      metaEn: 'Verified Brief · Summary',
+      metaBn: 'যাচাইকৃত সারমর্ম · স্টাডি নোট',
+      pointsEn: [
+        'Both 8 and 20 Rakats Tarawih have authentic precedent; mosque unity comes first.',
+        'Raf-ul-Yadain and silent/audible Ameen are recognized Sunnah differences.',
+        'Accusing fellow worshippers of Bid’ah over valid Fiqh differences is prohibited.',
+      ],
+      pointsBn: [
+        'তারাবীহ ৮ ও ২০ রাকাত উভয়ের পক্ষেই সালাফের প্রামাণিক ভিত্তি রয়েছে; মসজিদের ঐক্য অগ্রগণ্য।',
+        'রাফউল ইয়াদাইন ও আস্তে/জোরে আমীন উভয়ই স্বীকৃত সুন্নাহর অন্তর্ভুক্ত—নামাজের কোনো ক্ষতি হয় না।',
+        'দলীলভিত্তিক ফিকহী মতভেদ নিয়ে মুসল্লিদের কটাক্ষ বা বিদআতি আখ্যা দেওয়া সম্পূর্ণ নিষিদ্ধ।',
+      ],
+      refsEn: [
+        'Dr. Khandaker Abdullah Jahangir (rh.) — Ihya-us-Sunan',
+        'Mufti Abdul Malek — Al-Kawsar Fiqh Notes',
+        'Shaykh Ahmadullah — As-Sunnah Q&A Archives',
+      ],
+      refsBn: [
+        'ড. খন্দকার আবদুল্লাহ জাহাঙ্গীর (রহ.) — এহইয়াউস সুনান / সুন্নাহ ও বিদআত',
+        'মাওলানা মুফতি আবদুল মালেক — মাসিক আল-কাউসার ফিকহী পর্যালোচনা',
+        'শায়খ আহমাদুল্লাহ — আস-সুন্নাহ প্রশ্নোত্তর আর্কাইভ',
+      ],
     },
     {
-      icon: FileSpreadsheet,
+      id: 'aqidah-misconceptions-guide',
+      icon: FileText,
+      type: 'Guide',
+      titleEn: 'Aqidah & Common Misconceptions',
+      titleBn: 'আকীদা ও প্রচলিত ভুল ধারণা নিরসন',
+      descEn: 'Separating authentic Tawheed from weak stories and social myths.',
+      descBn: 'জাল হাদীস ও প্রচলিত কুসংস্কার বনাম সহীহ আকীদার প্রামাণিক নির্দেশিকা।',
+      verdictEn: 'Consensus · Evidence-Based',
+      verdictBn: 'সর্বসম্মত · সহীহ সনদভিত্তিক',
+      metaEn: 'Verified Guide · Referenced',
+      metaBn: 'যাচাইকৃত গাইড · রেফারেন্সসহ',
+      pointsEn: [
+        'Always verify Hadith authenticity before preaching or building religious practices.',
+        'Distinguish lawful supplication/Tawassul from impermissible customs.',
+        'Avoid hasty Takfeer (declaring Muslims outside Islam) over unclear expressions.',
+      ],
+      pointsBn: [
+        'দ্বীনি আমল ও বয়ানের পূর্বে হাদীসের সনদ ও প্রামাণিকতা যাচাই করা অপরিহার্য।',
+        'কুরআন-সুন্নাহ সম্মত উসিলা ও দুআর সাথে প্রচলিত ভিত্তিহীন প্রথার পার্থক্য স্পষ্ট রাখা।',
+        'অস্পষ্ট বিষয়ে কোনো মুসলিমকে হুট করে তাকফীর করা থেকে বিরত থাকা।',
+      ],
+      refsEn: [
+        'Dr. Khandaker Abdullah Jahangir (rh.) — Hadiser Name Jaliati',
+        'Dr. Enayetullah Abbasi — Ahlus Sunnah Comparative Notes',
+      ],
+      refsBn: [
+        'ড. খন্দকার আবদুল্লাহ জাহাঙ্গীর (রহ.) — হাদীসের নামে জালিয়াতি ও ইসলামী আকীদা',
+        'ড. এনায়েত উল্লাহ আব্বাসী — আহলুস সুন্নাহ তুলনামূলক আলোচনা',
+      ],
+    },
+    {
+      id: 'halal-banking-checklist',
+      icon: Scale,
+      type: 'Checklist',
+      titleEn: 'Riba, Banking & Halal Finance',
+      titleBn: 'সুদ, ব্যাংকিং ও হালাল উপার্জন',
+      descEn: 'Practical ruling on bank interest, salary accounts, and Islamic finance.',
+      descBn: 'ব্যাংকের লভ্যাংশ, স্যালারি অ্যাকাউন্ট ও হালাল উপার্জনের চূড়ান্ত নির্দেশনা।',
+      verdictEn: 'Scholarly Consensus · Riba Haram',
+      verdictBn: 'সর্বসম্মত সিদ্ধান্ত · সুদ হারাম',
+      metaEn: 'Verified Checklist · Fiqh',
+      metaBn: 'যাচাইকৃত চেকলিস্ট · ফিকহ',
+      pointsEn: [
+        'Conventional interest (Riba) is unanimously forbidden in Quran and Sunnah.',
+        'Unavoidable interest credited to salary accounts must be given away without reward intent.',
+        'Verify actual Shariah audit compliance of banking contracts, not merely labels.',
+      ],
+      pointsBn: [
+        'প্রচলিত ব্যাংকের নির্ধারিত সুদ সর্বসম্মতভাবে "রিবা" এবং তা ব্যবহার করা হারাম।',
+        'বাধ্যতামূলক স্যালারি অ্যাকাউন্টে সুদ যোগ হলে নিজের কাজে না লাগিয়ে সওয়াবের নিয়ত ছাড়া জনকল্যাণে দান করতে হবে।',
+        'ব্যাংক বা বিনিয়োগের নামে লেবেল নয়, বরং প্রকৃত শরীয়াহ চুক্তি ও মুদারাবা নীতি যাচাই জরুরি।',
+      ],
+      refsEn: [
+        'Mufti Abdul Malek — Contemporary Financial Rulings',
+        'Shaykh Ahmadullah — Halal Earning Series',
+      ],
+      refsBn: [
+        'মাওলানা মুফতি আবদুল মালেক — সমসাময়িক অর্থনৈতিক ফতোয়া',
+        'শায়খ আহমাদুল্লাহ — হালাল উপার্জন ও ব্যাংকিং প্রশ্নোত্তর',
+      ],
+    },
+    {
+      id: 'adab-ikhtilaf-siyasah',
+      icon: Landmark,
       type: 'Reference',
-      titleEn: "Quranic Verses on Governance",
-      titleBn: "শাসন সম্পর্কিত কুরআনের আয়াতসমূহ",
-      descriptionEn: "Categorized list with tafsir links",
-      descriptionBn: "তাফসীর লিঙ্কসহ শ্রেণীবদ্ধ তালিকা",
-      size: "450 KB",
-      downloads: 3400,
+      titleEn: 'Adab of Ikhtilaf & Governance',
+      titleBn: 'ইখতিলাফের আদব ও শাসনব্যবস্থা',
+      descEn: 'Classical rules of scholarly disagreement and balanced Siyasah Shariyyah.',
+      descBn: 'মতভেদের আদব ও ইসলামী শাসনব্যবস্থার মৌলিক ভারসাম্যমূলক রূপরেখা।',
+      verdictEn: 'Balanced Methodology',
+      verdictBn: 'ভারসাম্যপূর্ণ উসূল',
+      metaEn: 'Reference Brief · Usul',
+      metaBn: 'যাচাইকৃত রেফারেন্স নোট',
+      pointsEn: [
+        'Distinguish Ijma, Jumhur, valid Ikhtilaf, and Shadh opinions clearly.',
+        'Speak truth with wisdom while preventing social fitnah and chaos.',
+        'Understand Shura, public trust (Amanah), and gradual reform (Tadrij).',
+      ],
+      pointsBn: [
+        'ইজমা, জুমহুর, গ্রহণযোগ্য ইখতিলাফ ও শায মতের মধ্যকার সূক্ষ্ম পার্থক্য চেনা।',
+        'সমাজে ফিতনা ও বিভেদ না ছড়িয়ে আদব ও প্রজ্ঞার সাথে সত্য তুলে ধরা।',
+        'রাষ্ট্রীয় আমানত, শূরা এবং তাদরীজ (ধাপে ধাপে সংস্কার) মূলনীতি অনুধাবন।',
+      ],
+      refsEn: [
+        'Mufti Mustakunnobi Qasemi — Islami Adab & Tazkiyah',
+        'Al-Siyasah al-Shariyyah (Ibn Taymiyyah)',
+      ],
+      refsBn: [
+        'মুফতি মুস্তাকুন্নবী কাসেমী — ইসলামী আদব ও তাজকিয়াহ',
+        'ইমাম ইবনে তাইমিয়া (রহ.) — আস-সিয়াসাতুশ শরইয়্যাহ',
+      ],
     },
   ];
 
   return (
-    <section className="relative overflow-hidden py-24 bg-muted/30 relative">
-      {/* Section Calligraphy Watermark */}
-      <div className="absolute top-6 sm:top-8 left-0 right-0 text-center w-full px-4 opacity-[0.045] dark:opacity-[0.06] pointer-events-none select-none z-0 overflow-hidden">
-        <span className="font-arabic font-bold text-foreground leading-tight block max-w-4xl mx-auto text-2xl sm:text-4xl md:text-5xl lg:text-6xl tracking-wide">
-          ن وَالْقَلَمِ وَمَا يَسْطُرُونَ
-        </span>
-      </div>
+    <section className="relative overflow-hidden py-20 bg-muted/30">
+      <SectionBackdrop
+        pattern="arch"
+        patternOpacityClass="opacity-35"
+        arabicWatermark="ن وَالْقَلَمِ وَمَا يَسْطُرُونَ"
+      />
 
-      {/* Grand Arabic Watermark — Middle Centered */}
-      <div className="absolute top-1/2 -translate-y-1/2 left-0 right-0 text-center w-full px-4 opacity-[0.035] dark:opacity-[0.048] pointer-events-none select-none z-0 overflow-hidden">
-        <span className="font-arabic font-bold text-foreground leading-none block max-w-6xl mx-auto text-6xl sm:text-8xl md:text-9xl lg:text-[10rem] tracking-wider whitespace-nowrap">
-          ن وَالْقَلَمِ وَمَا يَسْطُرُونَ
-        </span>
-      </div>
-
-      <div className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
+      <div className="max-w-11/12 mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-16"
+          className="text-center mb-12"
         >
           <span className="inline-block px-4 py-1.5 rounded-full bg-secondary/10 text-secondary text-sm font-medium mb-4">
-            {t('resources.badge')}
+            {isBn ? 'সংক্ষিপ্ত সারমর্ম নোট' : 'Verified Study Briefs'}
           </span>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-4">
-            {t('resources.title')}
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-4 mt-0">
+            {isBn ? 'এক নজরে যাচাইকৃত সারমর্ম' : 'Scholar-Verified Quick Briefs'}
           </h2>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            {t('resources.subtitle')}
+          <p className="text-muted-foreground text-base sm:text-lg max-w-2xl mx-auto">
+            {isBn
+              ? 'ক্লিন মডালে মূল সারমর্ম ও দলীল দেখুন এবং এক ক্লিকে ফেসবুকসহ যেকোনো জায়গায় শেয়ার করুন'
+              : 'Open any concise brief in a clean modal view or share it directly with its headline'}
           </p>
         </motion.div>
 
-        {/* Resources Grid */}
         <motion.div
           initial="hidden"
           whileInView="show"
           viewport={{ once: true }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
         >
-          {resources.map((resource, index) => (
+          {resources.map((res) => (
             <motion.div
-              key={index}
-              variants={item}
-              className="group bg-card relative z-10 rounded-2xl border border-border/80 p-6 hover:border-primary/50 hover:shadow-xl transition-all duration-300 shadow-sm"
+              key={res.id}
+              variants={itemVariant}
+              className="group bg-card rounded-2xl border border-border/80 p-6 hover:border-primary/50 hover:shadow-xl transition-all duration-300 shadow-sm flex flex-col"
             >
               <div className="flex items-start justify-between mb-4">
-                <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <resource.icon className="w-6 h-6 text-primary" />
+                <div className="w-11 h-11 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <res.icon className="w-5 h-5 text-primary" />
                 </div>
                 <Badge variant="outline" className="text-xs">
-                  {resource.type}
+                  {res.type}
                 </Badge>
               </div>
 
-              <h3 className="font-display font-semibold text-foreground mb-2 line-clamp-2 group-hover:text-primary transition-colors">
-                {isBengali ? resource.titleBn : resource.titleEn}
+              <h3 className="font-display text-base font-semibold text-foreground mb-2 mt-0 group-hover:text-primary transition-colors">
+                {isBn ? res.titleBn : res.titleEn}
               </h3>
 
-              <p className="text-muted-foreground text-sm mb-4">
-                {isBengali ? resource.descriptionBn : resource.descriptionEn}
+              <p className="text-muted-foreground text-sm mb-4 flex-1">
+                {isBn ? res.descBn : res.descEn}
               </p>
 
-              <div className="flex items-center justify-between text-xs text-muted-foreground mb-4">
-                <span>{resource.size}</span>
-                <span>{resource.downloads.toLocaleString()} {t('resources.downloads')}</span>
+              <div className="text-xs text-muted-foreground mb-4">
+                {isBn ? res.metaBn : res.metaEn}
               </div>
 
-              <Button variant="outline" size="sm" className="w-full gap-2 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                <Download className="w-4 h-4" />
-                {t('resources.download')}
-              </Button>
+              <div className="grid grid-cols-2 gap-2 mt-auto">
+                <Button
+                  variant="default"
+                  size="sm"
+                  className="gap-1.5"
+                  onClick={() => setModalItem(res)}
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  {isBn ? 'দেখুন' : 'View'}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5"
+                  onClick={() => shareBriefItem(res, isBn)}
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                  {isBn ? 'শেয়ার' : 'Share'}
+                </Button>
+              </div>
             </motion.div>
           ))}
         </motion.div>
 
-        {/* View All */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="text-center mt-12"
-        >
-          <Button variant="ghost" className="gap-2">
-            {t('resources.viewAll')}
-            <ArrowRight className="w-4 h-4" />
-          </Button>
-        </motion.div>
+        <div className="text-center mt-10">
+          <Link href="/archive">
+            <Button variant="ghost" className="gap-2">
+              {t('resources.viewAll')}
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+          </Link>
+        </div>
       </div>
-      <div className="absolute inset-0 islamic-pattern-arch opacity-50 pointer-events-none" />
-</section>
+
+      <BriefModalViewer item={modalItem} isBn={isBn} onClose={() => setModalItem(null)} />
+    </section>
   );
 };
