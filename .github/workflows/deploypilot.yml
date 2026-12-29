@@ -1,0 +1,258 @@
+name: DevPI CI/CD - ummah-thoughts-frontend
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: "Build on GitHub Cloud"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install root dependencies (if lockfile or deps exist)
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci || npm install --legacy-peer-deps
+          elif [ -f package.json ] && node -e "const p=require('./package.json'); process.exit(((p.dependencies&&Object.keys(p.dependencies).length)||(p.devDependencies&&Object.keys(p.devDependencies).length))?0:1)" 2>/dev/null; then
+            npm install --legacy-peer-deps
+          else
+            echo "No root dependencies to install (monorepo or static root)."
+          fi
+          if [ -f tsconfig.json ] && ! npm list typescript > /dev/null 2>&1; then
+            echo "TypeScript package missing. Installing..."
+            npm install --save-dev typescript
+          fi
+
+
+      - name: Write Environment Files
+        run: |
+          printf '%s' "${{ secrets.UMMAH_THOUGHTS_FRONTEND_ENV_FILE }}" > .env
+          if [ -n "${{ secrets.UMMAH_THOUGHTS_FRONTEND_ENV_PROD_FILE }}" ]; then
+            printf '%s' "${{ secrets.UMMAH_THOUGHTS_FRONTEND_ENV_PROD_FILE }}" > .env.production
+          else
+            cp .env .env.production
+          fi
+          # Warn if Atlas URI is present (common misconfiguration after local DB migration)
+          if grep -qE 'MONGODB_URI=mongodb\+srv://' .env 2>/dev/null; then
+            echo "⚠️  WARNING: .env contains a MongoDB Atlas URI (mongodb+srv://). If you provisioned a local DB, this should be a local URI (mongodb://localhost:27017/...). Update your GitHub Secret."
+          fi
+          # Warn if NEXT_PUBLIC_* vars point to localhost (they're baked at build time)
+          if grep -qE 'NEXT_PUBLIC_.*=.*localhost' .env 2>/dev/null; then
+            echo "⚠️  WARNING: A NEXT_PUBLIC_* variable points to localhost. These vars are BAKED into the JavaScript bundle at build time. The site will call localhost in production. Please update this secret with the real production URL."
+          fi
+          # Export all NEXT_PUBLIC_* variables into GITHUB_ENV so Next.js build bakes them into client JS
+          grep -E '^NEXT_PUBLIC_[A-Za-z0-9_]+=' .env.production >> $GITHUB_ENV || true
+          echo "✅ Environment files ready"
+
+      - name: Build Next.js App
+        run: npm run build
+        env:
+          NODE_ENV: production
+          # NEXT_PUBLIC_* vars MUST be set here at build time
+          # They are baked into the JS bundle — cannot be changed at runtime
+          NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL }}
+          NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}
+
+      - name: Package Next.js build output (auto-detect standalone vs standard)
+        run: |
+          if [ -d ".next/standalone" ]; then
+            echo "📦 Standalone mode detected — packaging server.js bundle"
+            # ✅ CORRECT: .next/standalone/node_modules MUST be included!
+            # Next.js standalone bundles ONLY the required deps into its own node_modules.
+            # Excluding them would cause "Cannot find module" crashes on the VPS.
+            # We only exclude .next/cache (webpack build cache, not needed at runtime).
+            tar               --exclude='./.next/cache'               -czf standalone.tar.gz -C .next/standalone .
+            tar -czf static.tar.gz -C .next/static .
+            [ -d "public" ] && tar -czf public.tar.gz -C public . || touch public.tar.gz
+            echo "DEPLOY_MODE=standalone" >> $GITHUB_ENV
+            echo "📊 Artifact sizes (standalone bundles its own node_modules — this is expected):"
+            du -sh standalone.tar.gz static.tar.gz public.tar.gz 2>/dev/null || true
+          elif [ -d ".next" ]; then
+            echo "📦 Standard mode detected — packaging .next directory"
+            # ✅ CORRECT: Exclude ./cache which is the webpack build cache (200-400MB!)
+            # This is the main cause of bloated artifacts in standard mode.
+            tar               --exclude='./cache'               -czf nextbuild.tar.gz -C .next .
+            [ -d "public" ] && tar -czf public.tar.gz -C public . || touch public.tar.gz
+            cp package.json package.json.bak 2>/dev/null || true
+            echo "DEPLOY_MODE=standard" >> $GITHUB_ENV
+            echo "📊 Artifact sizes:"
+            du -sh nextbuild.tar.gz public.tar.gz 2>/dev/null || true
+          else
+            echo "❌ ERROR: No .next directory found. Build may have failed."
+            exit 1
+          fi
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ummah-thoughts-frontend-release
+          path: |
+            standalone.tar.gz
+            static.tar.gz
+            nextbuild.tar.gz
+            public.tar.gz
+            package.json
+          retention-days: 1
+          # ✅ Compression saves transfer time (artifacts already gzipped, so level 0 is fine)
+          compression-level: 0
+
+  deploy:
+    name: "Deploy on VPS"
+    runs-on: [self-hosted, deploypilot, ummah-thoughts-frontend]
+    needs: build
+    timeout-minutes: 10
+    steps:
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: ummah-thoughts-frontend-release
+
+      - name: Deploy Next.js (atomic swap + PM2 + standalone auto-detect)
+        run: |
+          set -e
+          DEST="/var/www/ummah-thoughts-frontend"
+          NEW="/var/www/ummah-thoughts-frontend-new"
+          OLD="/var/www/ummah-thoughts-frontend-old"
+
+          rm -rf "$NEW"
+          mkdir -p "$NEW"
+
+          # Auto-detect deploy mode from artifact presence
+          if [ -f "standalone.tar.gz" ] && [ -s "standalone.tar.gz" ]; then
+            echo "🚀 Deploying in STANDALONE mode (node server.js)"
+            DEPLOY_MODE="standalone"
+            mkdir -p "$NEW/.next/static" "$NEW/public"
+            tar -xzf standalone.tar.gz -C "$NEW"
+            tar -xzf static.tar.gz -C "$NEW/.next/static"
+            [ -s "public.tar.gz" ] && tar -xzf public.tar.gz -C "$NEW/public" || true
+          elif [ -f "nextbuild.tar.gz" ] && [ -s "nextbuild.tar.gz" ]; then
+            echo "🚀 Deploying in STANDARD mode (npm run start)"
+            DEPLOY_MODE="standard"
+            mkdir -p "$NEW/.next" "$NEW/public"
+            tar -xzf nextbuild.tar.gz -C "$NEW/.next"
+            [ -s "public.tar.gz" ] && tar -xzf public.tar.gz -C "$NEW/public" || true
+            [ -f "package.json" ] && cp package.json "$NEW/package.json" || true
+          else
+            echo "❌ No valid Next.js artifact found!"
+            exit 1
+          fi
+
+          # Copy environment files (prefer GitHub Secret, fallback to previous deploy)
+          if [ -s ".env" ]; then
+            cp ".env" "$NEW/.env"
+            cp ".env.production" "$NEW/.env.production" 2>/dev/null || cp ".env" "$NEW/.env.production"
+          elif [ -f "$DEST/.env" ]; then
+            cp "$DEST/.env" "$NEW/.env"
+            cp "$DEST/.env.production" "$NEW/.env.production" 2>/dev/null || cp "$DEST/.env" "$NEW/.env.production"
+          fi
+
+          # For standalone mode: inject runtime env loader into server.js
+          if [ "$DEPLOY_MODE" = "standalone" ] && [ -f "$NEW/server.js" ]; then
+            echo "Y29uc3QgZnMgPSByZXF1aXJlKCdmcycpOwpjb25zdCBwYXRoID0gcmVxdWlyZSgncGF0aCcpOwpbcGF0aC5qb2luKF9fZGlybmFtZSwgJy5lbnYucHJvZHVjdGlvbicpLCBwYXRoLmpvaW4oX19kaXJuYW1lLCAnLmVudicpXS5mb3JFYWNoKGYgPT4gewogIGlmIChmcy5leGlzdHNTeW5jKGYpKSB7CiAgICBmcy5yZWFkRmlsZVN5bmMoZiwgJ3V0ZjgnKS5zcGxpdCgnXG4nKS5mb3JFYWNoKGwgPT4gewogICAgICBjb25zdCBtID0gbC5tYXRjaCgvXlxzKihbXHcuLV0rKVxzKj1ccyooLiopP1xzKiQvKTsKICAgICAgaWYgKG0pIHsKICAgICAgICBjb25zdCBrID0gbVsxXTsKICAgICAgICBsZXQgdiA9IG1bMl0gfHwgJyc7CiAgICAgICAgaWYgKHYuc3RhcnRzV2l0aCgnIicpICYmIHYuZW5kc1dpdGgoJyInKSkgdiA9IHYuc2xpY2UoMSwgLTEpOwogICAgICAgIGlmICh2LnN0YXJ0c1dpdGgoIiciKSAmJiB2LmVuZHNXaXRoKCInIikpIHYgPSB2LnNsaWNlKDEsIC0xKTsKICAgICAgICBpZiAocHJvY2Vzcy5lbnZba10gPT09IHVuZGVmaW5lZCkgcHJvY2Vzcy5lbnZba10gPSB2OwogICAgICB9CiAgICB9KTsKICB9Cn0pOw==" | base64 -d > "$NEW/load-env.js"
+            if ! grep -q "load-env.js" "$NEW/server.js" 2>/dev/null; then
+              echo "require('./load-env.js');" | cat - "$NEW/server.js" > "$NEW/temp-server.js" && mv "$NEW/temp-server.js" "$NEW/server.js"
+            fi
+            echo "✅ Runtime env loader injected into server.js"
+          fi
+
+          # For standard mode: install dependencies
+          if [ "$DEPLOY_MODE" = "standard" ] && [ -f "$NEW/package.json" ]; then
+            cd "$NEW" && (npm ci --omit=dev --prefer-offline 2>/dev/null || npm install --omit=dev --no-audit --no-fund 2>/dev/null || true) && cd /
+          fi
+
+          # Atomic swap: new → dest → old
+          rm -rf "$OLD"
+          [ -d "$DEST" ] && mv "$DEST" "$OLD"
+          mv "$NEW" "$DEST"
+
+          # Unset any conflicting global shell envs
+          unset MONGODB_URI JWT_SECRET DATABASE_URL PORT NODE_ENV 2>/dev/null || true
+
+          # Start with PM2 — auto-select command based on entry file
+          if [ -f "$DEST/server.js" ]; then
+            echo "▶️  Starting with: node server.js (standalone mode)"
+            pm2 delete "ummah-thoughts-frontend" 2>/dev/null || true
+            PORT=3003 NODE_ENV=production pm2 start "$DEST/server.js" \
+              --name "ummah-thoughts-frontend" --cwd "$DEST" \
+              --exp-backoff-restart-delay 100 --update-env
+          elif [ -f "$DEST/index.js" ]; then
+            echo "▶️  Starting with: node index.js"
+            pm2 delete "ummah-thoughts-frontend" 2>/dev/null || true
+            PORT=3003 NODE_ENV=production pm2 start "$DEST/index.js" \
+              --name "ummah-thoughts-frontend" --cwd "$DEST" \
+              --exp-backoff-restart-delay 100 --update-env
+          else
+            echo "▶️  Starting with: npm run start (standard mode)"
+            if pm2 describe "ummah-thoughts-frontend" > /dev/null 2>&1; then
+              pm2 restart "ummah-thoughts-frontend" --update-env
+            else
+              PORT=3003 NODE_ENV=production pm2 start npm \
+                --name "ummah-thoughts-frontend" --cwd "$DEST" \
+                -- run start
+            fi
+          fi
+
+          # Ensure pm2 starts automatically on VPS reboot
+          pm2 startup systemd -u $(whoami) --hp $HOME 2>/dev/null | tail -1 | bash 2>/dev/null || true
+          # Force save current process list (CRITICAL: overwrites dump.pm2 used by systemd)
+          pm2 save --force
+          # Reload systemd daemon so it picks up new dump.pm2
+          sudo systemctl daemon-reload 2>/dev/null || true
+
+          # Retain previous release as -prev for 1-click rollback
+          rm -rf "$DEST-prev" 2>/dev/null || true
+          [ -d "$OLD" ] && mv "$OLD" "$DEST-prev" 2>/dev/null || true
+          rm -f standalone.tar.gz static.tar.gz nextbuild.tar.gz public.tar.gz 2>/dev/null || true
+          echo "✅ Deployed ummah-thoughts-frontend to $DEST on port 3003 (mode: $DEPLOY_MODE)"
+          pm2 status
+
+
+      - name: Post-Deploy Health Check
+        run: |
+          echo "⏳ Waiting for ummah-thoughts-frontend to start on port 3003..."
+          HEALTH_OK=false
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 http://localhost:3003/ 2>/dev/null || true)
+            case "$STATUS" in
+              [1-4][0-9][0-9])
+                echo "✅ ummah-thoughts-frontend is healthy on port 3003 (HTTP $STATUS)"
+                HEALTH_OK=true
+                pm2 status
+                break
+                ;;
+            esac
+            echo "Attempt $i/12: waiting... (port 3003 status: ${STATUS:-000})"
+            sleep 5
+          done
+
+          if [ "$HEALTH_OK" = "false" ]; then
+            echo "❌ ummah-thoughts-frontend did NOT start after 60 seconds."
+            echo ""
+            echo "--- PM2 Status ---"
+            pm2 status || true
+            echo ""
+            echo "--- PM2 Logs (last 50 lines) ---"
+            pm2 logs ummah-thoughts-frontend --nostream --lines 50 2>/dev/null || true
+            echo ""
+            echo "--- Port Check ---"
+            ss -tuln | grep :3003 || echo "Nothing listening on port 3003"
+            echo ""
+            # Exit 1: makes GitHub Actions report this as FAILED
+            # DeployPilot will then show the correct error to the user
+            exit 1
+          fi
+
+      - name: Done
+        run: echo "✅ DeployPilot - ummah-thoughts-frontend deployed successfully on port 3003!"
